@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NRL News</title>
+  <!-- Fonts and Stylesheets -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" as="style">
+  <style>
+
+  .main-container {
+      margin-left: 280px;
+      padding: 30px;
+      min-height: 100vh;
+      
+    }
+
+    .page-header {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      padding: 40px 30px;
+      border-radius: 15px;
+      margin-bottom: 40px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .page-header h1 {
+      font-size: 48px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .page-header p {
+      font-size: 18px;
+      opacity: 0.9;
+    }
+
+    .news-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 25px;
+      margin-bottom: 40px;
+    }
+
+    .news-card {
+      background: white;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .news-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    .news-card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      transition: transform 0.3s ease;
+    }
+
+    .news-card:hover img {
+      transform: scale(1.05);
+    }
+
+    .news-card-content {
+      padding: 25px;
+    }
+
+    .category-tag {
+      display: inline-block;
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      color: white;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 15px;
+    }
+
+    .news-card h3 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      line-height: 1.4;
+      color: #2c3e50;
+    }
+
+    .news-card p {
+      color: #666;
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 15px;
+    }
+
+    .news-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #999;
+      border-top: 1px solid #eee;
+      padding-top: 15px;
+    }
+
+    .news-date {
+      font-weight: 500;
+    }
+
+    .read-more {
+      color: #3498db;
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.3s ease;
+    }
+
+    .read-more:hover {
+      color: #2980b9;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 60px;
+      color: #666;
+      font-size: 18px;
+    }
+
+    .loading::after {
+      content: '';
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid #ddd;
+      border-top: 3px solid #3498db;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-left: 10px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .error-message {
+      text-align: center;
+      padding: 60px;
+      color: #e74c3c;
+      font-size: 18px;
+      background: #fdf2f2;
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      margin: 20px 0;
+    }
+
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-top: 40px;
+    }
+
+    .pagination button {
+      padding: 12px 20px;
+      border: none;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .pagination button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .pagination button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .pagination .page-info {
+      padding: 12px 20px;
+      background: white;
+      border-radius: 8px;
+      font-weight: 600;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+      }
+      
+      .main-container {
+        margin-left: 0;
+        padding: 20px;
+      }
+      
+      .news-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      
+      .page-header h1 {
+        font-size: 36px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Mobile Menu Toggle -->
+  <button class="mobile-menu-toggle" id="mobileMenuToggle">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <img src="images/PNG NRL.png" alt="NRL Logo" />
+        <span class="logo-text">NRL Clone</span>
+      </div>
+      <button class="sidebar-close" id="sidebarClose" aria-label="Close navigation">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <nav>
+      <ul class="nav-menu">
+        <li class="nav-item">
+          <a href="index.html" class="nav-link">
+            <i class="fas fa-home"></i>
+            <span>Home</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="news.html" class="nav-link">
+            <i class="fas fa-newspaper"></i>
+            <span>Posted News</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="https://www.lv33global.com/news/" class="nav-link">
+            <i class="fas fa-globe"></i>
+            <span>Latest Global News</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="Watch.html" class="nav-link">
+            <i class="fas fa-play"></i>
+            <span>Must Watch Videos</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="all_matches.html" class="nav-link">
+            <i class="fas fa-list"></i>
+            <span>See All Match</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="team.html" class="nav-link">
+            <i class="fas fa-chart-bar"></i>
+            <span>Team Statistics</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+     <div class="sidebar-footer">
+      <div class="theme-toggle">
+        <button id="themeToggle" aria-label="Toggle dark/light theme">
+          <i class="fas fa-moon"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+  
+  <div class="main-container">
+    <div class="page-header">
+      <h1>Latest News</h1>
+      <p>Stay updated with the latest NRL news, match reports, and player updates</p>
+    </div>
+
+    <div id="newsContainer">
+      <div class="loading">Loading latest news...</div>
+    </div>
+
+    <div class="pagination" id="pagination" style="display: none;">
+      <button id="prevBtn" onclick="changePage(-1)">← Previous</button>
+      <div class="page-info" id="pageInfo">Page 1 of 1</div>
+      <button id="nextBtn" onclick="changePage(1)">Next →</button>
+    </div>
+  </div>
+
+  <script>
+    // Mobile menu functionality
+    const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+    const sidebar = document.getElementById('sidebar');
+    const sidebarClose = document.getElementById('sidebarClose');
+    const body = document.body;
+
+    mobileMenuToggle.addEventListener('click', () => {
+      sidebar.classList.add('active');
+      body.classList.add('sidebar-open');
+    });
+
+    sidebarClose.addEventListener('click', () => {
+      sidebar.classList.remove('active');
+      body.classList.remove('sidebar-open');
+    });
+
+    // Close sidebar when clicking outside on mobile
+    document.addEventListener('click', (e) => {
+      if (window.innerWidth <= 768 && 
+          !sidebar.contains(e.target) && 
+          !mobileMenuToggle.contains(e.target) && 
+          sidebar.classList.contains('active')) {
+        sidebar.classList.remove('active');
+        body.classList.remove('sidebar-open');
+      }
+    });
+
+    let currentPage = 1;
+    let totalPages = 1;
+    let allNews = [];
+    const newsPerPage = 12;
+
+    async function loadAllNews() {
+      try {
+        const newsContainer = document.getElementById('newsContainer');
+        newsContainer.innerHTML = '<div class="loading">Loading latest news...</div>';
+
+        const response = await fetch('get_news.php');
+        
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const newsData = await response.json();
+        
+        if (!Array.isArray(newsData) || newsData.length === 0) {
+          newsContainer.innerHTML = '<div class="error-message">No news articles found.</div>';
+          return;
+        }
+
+        allNews = newsData;
+        totalPages = Math.ceil(allNews.length / newsPerPage);
+        
+        displayNews();
+        setupPagination();
+        
+      } catch (error) {
+        console.error('Error loading news:', error);
+        document.getElementById('newsContainer').innerHTML = 
+          '<div class="error-message">Failed to load news. Please try again later.</div>';
+      }
+    }
+
+    function displayNews() {
+      const newsContainer = document.getElementById('newsContainer');
+      const startIndex = (currentPage - 1) * newsPerPage;
+      const endIndex = startIndex + newsPerPage;
+      const currentNews = allNews.slice(startIndex, endIndex);
+
+      if (currentNews.length === 0) {
+        newsContainer.innerHTML = '<div class="error-message">No news articles found.</div>';
+        return;
+      }
+
+      const newsGrid = document.createElement('div');
+      newsGrid.className = 'news-grid';
+
+      currentNews.forEach(newsItem => {
+        const newsCard = createNewsCard(newsItem);
+        newsGrid.appendChild(newsCard);
+      });
+
+      newsContainer.innerHTML = '';
+      newsContainer.appendChild(newsGrid);
+    }
+
+    function createNewsCard(newsItem) {
+      const card = document.createElement('div');
+      card.className = 'news-card';
+
+      // Determine category based on content or default to NEWS
+      const category = determineCategory(newsItem);
+      
+      // Format description
+      const description = newsItem.description || newsItem.content || '';
+      const truncatedDescription = description.length > 120 
+        ? description.substring(0, 120) + '...' 
+        : description;
+
+      // Format date
+      const formattedDate = formatDate(newsItem.date || newsItem.date_uploaded || newsItem.published_date);
+
+      card.innerHTML = `
+        <img src="${newsItem.image || newsItem.thumbnail || 'images/default-news.jpg'}" 
+             alt="${newsItem.title}" 
+             onerror="this.src='images/default-news.jpg'">
+        <div class="news-card-content">
+          <span class="category-tag">${category}</span>
+          <h3>${newsItem.title}</h3>
+          <p>${truncatedDescription}</p>
+          <div class="news-meta">
+            <span class="news-date">${formattedDate}</span>
+            <a href="${newsItem.link || '#'}" class="read-more" target="_blank">Read More</a>
+          </div>
+        </div>
+      `;
+
+      return card;
+    }
+
+    function determineCategory(newsItem) {
+      const title = (newsItem.title || '').toLowerCase();
+      const description = (newsItem.description || '').toLowerCase();
+      
+      if (title.includes('injury') || description.includes('injury')) return 'INJURIES';
+      if (title.includes('transfer') || title.includes('signing')) return 'TRANSFERS';
+      if (title.includes('match') || title.includes('game')) return 'MATCH REPORT';
+      if (title.includes('origin') || description.includes('origin')) return 'STATE OF ORIGIN';
+      if (title.includes('final') || title.includes('playoff')) return 'FINALS';
+      
+      return 'NEWS';
+    }
+
+    function formatDate(dateString) {
+      if (!dateString) return 'Recently';
+      
+      try {
+        const date = new Date(dateString);
+        const now = new Date();
+        const diffTime = Math.abs(now - date);
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        
+        if (diffDays === 1) return 'Yesterday';
+        if (diffDays < 7) return `${diffDays} days ago`;
+        if (diffDays < 30) return `${Math.ceil(diffDays / 7)} weeks ago`;
+        
+        return date.toLocaleDateString('en-AU', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric'
+        });
+      } catch (error) {
+        return 'Recently';
+      }
+    }
+
+    function setupPagination() {
+      const pagination = document.getElementById('pagination');
+      const pageInfo = document.getElementById('pageInfo');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+
+      if (totalPages <= 1) {
+        pagination.style.display = 'none';
+        return;
+      }
+
+      pagination.style.display = 'flex';
+      pageInfo.textContent = `Page ${currentPage} of ${totalPages}`;
+      prevBtn.disabled = currentPage === 1;
+      nextBtn.disabled = currentPage === totalPages;
+    }
+
+    function changePage(direction) {
+      const newPage = currentPage + direction;
+      
+      if (newPage >= 1 && newPage <= totalPages) {
+        currentPage = newPage;
+        displayNews();
+        setupPagination();
+        
+        // Scroll to top of news container
+        document.getElementById('newsContainer').scrollIntoView({ 
+          behavior: 'smooth', 
+          block: 'start' 
+        });
+      }
+    }
+
+    // Load news when page loads
+    window.addEventListener('load', loadAllNews);
+     const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = themeToggle.querySelector('i');
+    
+    // Check for saved theme preference or default to 'dark'
+    const currentTheme = localStorage.getItem('theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', currentTheme);
+    
+    // Update icon based on current theme
+    if (currentTheme === 'light') {
+      themeIcon.className = 'fas fa-sun';
+    } else {
+      themeIcon.className = 'fas fa-moon';
+    }
+    
+    themeToggle.addEventListener('click', () => {
+      const currentTheme = document.documentElement.getAttribute('data-theme');
+      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      
+      document.documentElement.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+      
+      // Update icon with animation
+      themeToggle.style.transform = 'rotate(180deg)';
+      setTimeout(() => {
+        if (newTheme === 'light') {
+          themeIcon.className = 'fas fa-sun';
+        } else {
+          themeIcon.className = 'fas fa-moon';
+        }
+        themeToggle.style.transform = 'rotate(0deg)';
+      }, 150);
+    });
+  </script>
+</body>
+</html>

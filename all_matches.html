@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>All Matches - NRL</title>
+  <!-- Fonts and Stylesheets -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" as="style">
+  <style>
+    /* Page-specific styles that complement the main CSS */
+    .page-header {
+      background: var(--gradient-primary);
+      color: var(--primary-bg);
+      padding: var(--space-3xl);
+      border-radius: var(--radius-xl);
+      margin-bottom: var(--space-3xl);
+      box-shadow: var(--shadow-xl);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .page-header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+      animation: rotate 20s linear infinite;
+    }
+
+    .page-header h1 {
+      font-size: var(--font-4xl);
+      font-weight: 800;
+      margin-bottom: var(--space-sm);
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+      position: relative;
+      z-index: 1;
+    }
+
+    .page-header p {
+      font-size: var(--font-lg);
+      opacity: 0.9;
+      position: relative;
+      z-index: 1;
+      font-weight: 500;
+    }
+
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .matches-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: var(--space-xl);
+      margin-bottom: var(--space-3xl);
+    }
+
+    .match-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      transition: all var(--transition-base);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .match-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--gradient-primary);
+      transform: scaleX(0);
+      transition: transform var(--transition-base);
+    }
+
+    .match-card:hover {
+      transform: translateY(-8px);
+      box-shadow: var(--shadow-xl);
+      border-color: var(--accent);
+    }
+
+    .match-card:hover::before {
+      transform: scaleX(1);
+    }
+
+    .match-banner {
+      position: relative;
+      background: var(--gradient-secondary);
+      color: var(--text-primary);
+      padding: var(--space-xl);
+      text-align: center;
+      min-height: 200px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .match-banner::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.3);
+      z-index: 0;
+    }
+
+    .match-banner * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .match-date {
+      position: absolute;
+      top: var(--space-lg);
+      left: var(--space-lg);
+      background: rgba(0, 0, 0, 0.8);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: var(--font-sm);
+      color: var(--text-primary);
+      text-align: center;
+      line-height: 1.2;
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+    }
+
+    .match-date .day {
+      display: block;
+      font-size: var(--font-lg);
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .match-date .month {
+      display: block;
+      font-size: var(--font-xs);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      opacity: 0.9;
+    }
+
+    .teams-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: var(--space-xl) 0;
+      gap: var(--space-lg);
+    }
+
+    .team {
+      text-align: center;
+      flex: 1;
+      transition: transform var(--transition-base);
+    }
+
+    .team:hover {
+      transform: scale(1.05);
+    }
+
+    .team img {
+      width: 60px;
+      height: 60px;
+      object-fit: contain;
+      margin-bottom: var(--space-sm);
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.1);
+      padding: var(--space-xs);
+      transition: all var(--transition-base);
+    }
+
+    .team:hover img {
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(1.1);
+    }
+
+    .team-name {
+      font-weight: 700;
+      font-size: var(--font-lg);
+      margin-bottom: var(--space-xs);
+      color: var(--text-primary);
+    }
+
+    .team-label {
+      font-size: var(--font-xs);
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 600;
+    }
+
+    .match-time {
+      margin: var(--space-lg) 0;
+      font-weight: 700;
+      font-size: var(--font-2xl);
+      color: var(--accent);
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+    }
+
+    .match-time i {
+      font-size: var(--font-lg);
+      opacity: 0.8;
+    }
+
+    .vs-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: var(--font-xl);
+      color: var(--accent);
+      background: rgba(0, 255, 136, 0.1);
+      width: 50px;
+      height: 50px;
+      border-radius: var(--radius-full);
+      border: 2px solid var(--accent);
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .match-info {
+      padding: var(--space-xl);
+      border-top: 1px solid var(--border);
+      background: var(--gradient-overlay);
+    }
+
+    .match-info h3 {
+      font-size: var(--font-lg);
+      font-weight: 600;
+      margin-bottom: var(--space-md);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .match-info h3 i {
+      color: var(--accent);
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    .info-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: var(--font-sm);
+      color: var(--text-secondary);
+      padding: var(--space-sm);
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: var(--radius-sm);
+      transition: all var(--transition-base);
+    }
+
+    .info-item:hover {
+      background: rgba(0, 255, 136, 0.1);
+      color: var(--text-primary);
+    }
+
+    .info-item i {
+      color: var(--accent);
+      width: 16px;
+      text-align: center;
+    }
+
+    .info-item a {
+      color: inherit;
+      text-decoration: none;
+      transition: color var(--transition-base);
+    }
+
+    .info-item a:hover {
+      color: var(--accent);
+    }
+
+    .match-actions {
+      display: flex;
+      gap: var(--space-md);
+      padding: var(--space-xl);
+      border-top: 1px solid var(--border);
+      background: var(--card-bg);
+    }
+
+    .match-actions button {
+      flex: 1;
+      border: 2px solid var(--accent);
+      background: transparent;
+      color: var(--accent);
+      padding: var(--space-md) var(--space-lg);
+      font-weight: 600;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all var(--transition-base);
+      font-size: var(--font-sm);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .match-actions button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: var(--gradient-primary);
+      transition: left var(--transition-base);
+      z-index: -1;
+    }
+
+    .match-actions button:hover {
+      color: var(--primary-bg);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-accent);
+    }
+
+    .match-actions button:hover::before {
+      left: 0;
+    }
+
+    .match-actions button.primary {
+      background: var(--gradient-primary);
+      color: var(--primary-bg);
+      border-color: var(--accent);
+    }
+
+    .match-actions button.primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-accent-lg);
+    }
+
+    .loading-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 400px;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .loading-spinner {
+      width: 50px;
+      height: 50px;
+      border: 4px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    .loading-text {
+      color: var(--text-secondary);
+      font-size: var(--font-lg);
+      font-weight: 500;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .error-message {
+      text-align: center;
+      padding: var(--space-3xl);
+      color: #e74c3c;
+      font-size: var(--font-lg);
+      background: rgba(231, 76, 60, 0.1);
+      border: 1px solid rgba(231, 76, 60, 0.3);
+      border-radius: var(--radius-lg);
+      margin: var(--space-xl) 0;
+    }
+
+    .error-message i {
+      font-size: var(--font-3xl);
+      margin-bottom: var(--space-lg);
+      display: block;
+    }
+
+    /* Status indicators */
+    .match-status {
+      position: absolute;
+      top: var(--space-lg);
+      right: var(--space-lg);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--radius-full);
+      font-size: var(--font-xs);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .match-status.upcoming {
+      background: rgba(52, 152, 219, 0.2);
+      color: #3498db;
+      border: 1px solid #3498db;
+    }
+
+    .match-status.live {
+      background: rgba(231, 76, 60, 0.2);
+      color: #e74c3c;
+      border: 1px solid #e74c3c;
+      animation: pulse 2s infinite;
+    }
+
+    .match-status.finished {
+      background: rgba(39, 174, 96, 0.2);
+      color: #27ae60;
+      border: 1px solid #27ae60;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    /* Mobile responsive adjustments */
+    @media (max-width: 768px) {
+      .matches-grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-lg);
+      }
+
+      .page-header h1 {
+        font-size: var(--font-3xl);
+      }
+
+      .teams-container {
+        flex-direction: column;
+        gap: var(--space-xl);
+      }
+
+      .vs-divider {
+        transform: rotate(90deg);
+        margin: var(--space-lg) 0;
+      }
+
+      .team img {
+        width: 50px;
+        height: 50px;
+      }
+
+      .match-actions {
+        flex-direction: column;
+      }
+
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .match-banner {
+        padding: var(--space-lg);
+      }
+
+      .match-date {
+        top: var(--space-sm);
+        left: var(--space-sm);
+        padding: var(--space-xs) var(--space-sm);
+      }
+
+      .match-time {
+        font-size: var(--font-xl);
+      }
+
+      .team-name {
+        font-size: var(--font-base);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Mobile Menu Toggle -->
+  <div class="mobile-menu-toggle">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+
+  <!-- Sidebar with proper structure matching CSS -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <img src="images/PNG NRL.png" alt="NRL Logo">
+        <span class="logo-text">NRL Clone</span>
+      </div>
+      <button class="sidebar-close">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <nav class="nav-menu">
+      <ul>
+        <li class="nav-item">
+          <a href="index.html" class="nav-link">
+            <i class="fas fa-home"></i>
+            <span>Home</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="news.html" class="nav-link">
+            <i class="fas fa-newspaper"></i>
+            <span>News</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="https://www.lv33global.com/news/" class="nav-link" target="_blank" rel="noopener">
+            <i class="fas fa-globe"></i>
+            <span>Global News</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="Watch.html" class="nav-link">
+            <i class="fas fa-play-circle"></i>
+            <span>Match Videos</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="all_matches.html" class="nav-link active">
+            <i class="fas fa-list"></i>
+            <span>All Matches</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="team.html" class="nav-link">
+            <i class="fas fa-chart-bar"></i>
+            <span>Team Statistics</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+    
+  <div class="sidebar-footer">
+      <div class="theme-toggle">
+        <button id="themeToggle" aria-label="Toggle dark/light theme">
+          <i class="fas fa-moon"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main content area -->
+  <div class="main-container">
+    <div class="page-header">
+      <h1><i class="fas fa-calendar-alt"></i> All Matches</h1>
+      <p>Complete schedule of NRL matches, fixtures, and results</p>
+    </div>
+
+    <div class="matches-grid" id="matchesGrid">
+      <div class="loading-container">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Loading matches...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function loadMatches() {
+      try {
+        const res = await fetch("get_matches.php");
+        const matchList = await res.json();
+        const container = document.getElementById("matchesGrid");
+
+        container.innerHTML = '';
+
+        if (!matchList || matchList.length === 0) {
+          container.innerHTML = `
+            <div class="error-message">
+              <i class="fas fa-exclamation-triangle"></i>
+              <h3>No matches found</h3>
+              <p>Please check back later for updated match schedules.</p>
+            </div>
+          `;
+          return;
+        }
+
+        matchList.forEach(item => {
+          const matchTime = new Date(item.schedule);
+          const now = new Date();
+          const day = matchTime.toLocaleString('en-US', { day: '2-digit' });
+          const month = matchTime.toLocaleString('en-US', { month: 'short' });
+          const time = matchTime.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+          const fullDate = matchTime.toLocaleDateString('en-AU', { 
+            weekday: 'long', 
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric' 
+          });
+
+          // Determine match status
+          let status = 'upcoming';
+          let statusText = 'Upcoming';
+          let buttonLabel = 'Get Tickets';
+          let buttonClass = 'primary';
+
+          if (matchTime < now) {
+            const hoursDiff = (now - matchTime) / (1000 * 60 * 60);
+            if (hoursDiff < 3) {
+              status = 'live';
+              statusText = 'Live';
+              buttonLabel = 'Watch Live';
+            } else {
+              status = 'finished';
+              statusText = 'Finished';
+              buttonLabel = 'Watch Highlights';
+              buttonClass = '';
+            }
+          }
+
+          const card = document.createElement("div");
+          card.className = "match-card";
+          card.innerHTML = `
+            <div class="match-banner" style="background: url('${item.division_logo}') center/cover no-repeat, var(--gradient-secondary);">
+              <div class="match-date">
+                <span class="day">${day}</span>
+                <span class="month">${month}</span>
+              </div>
+              
+              <div class="match-status ${status}">${statusText}</div>
+
+              <div class="teams-container">
+                <div class="team">
+                  <img src="${item.team_a_logo}" alt="${item.team_a}" onerror="this.src='images/default-team.png'">
+                  <div class="team-name">${item.team_a}</div>
+                  <div class="team-label">Home</div>
+                </div>
+
+                <div class="vs-divider">VS</div>
+
+                <div class="team">
+                  <img src="${item.team_b_logo}" alt="${item.team_b}" onerror="this.src='images/default-team.png'">
+                  <div class="team-name">${item.team_b}</div>
+                  <div class="team-label">Away</div>
+                </div>
+              </div>
+
+              <div class="match-time">
+                <i class="fas fa-clock"></i>
+                ${time}
+              </div>
+            </div>
+
+            <div class="match-info">
+              <h3><i class="fas fa-info-circle"></i> Match Details</h3>
+              <div class="info-grid">
+                <div class="info-item">
+                  <i class="fas fa-calendar"></i>
+                  <span>${fullDate}</span>
+                </div>
+                <div class="info-item">
+                  <i class="fas fa-map-marker-alt"></i>
+                  <span>Stadium TBA</span>
+                </div>
+                <div class="info-item">
+                  <i class="fas fa-trophy"></i>
+                  <span>NRL ${new Date().getFullYear()}</span>
+                </div>
+                <div class="info-item">
+                  <i class="fas fa-tv"></i>
+                  <a href="${item.match_link}" target="_blank">Watch Live</a>
+                </div>
+              </div>
+            </div>
+
+            <div class="match-actions">
+              <button class="${buttonClass}" onclick="window.open('${item.match_link}', '_blank')">
+                <i class="fas fa-${status === 'live' ? 'play' : status === 'finished' ? 'video' : 'ticket-alt'}"></i>
+                ${buttonLabel}
+              </button>
+              <button onclick="showMatchDetails('${item.team_a}', '${item.team_b}', '${fullDate}')">
+                <i class="fas fa-info"></i>
+                Match Info
+              </button>
+            </div>
+          `;
+
+          container.appendChild(card);
+        });
+
+      } catch (err) {
+        console.error("Failed to load matches:", err);
+        const container = document.getElementById("matchesGrid");
+        container.innerHTML = `
+          <div class="error-message">
+            <i class="fas fa-exclamation-triangle"></i>
+            <h3>Failed to load matches</h3>
+            <p>There was an error loading the match data. Please try again later.</p>
+            <button onclick="loadMatches()" style="margin-top: 20px; padding: 10px 20px; background: var(--accent); color: var(--primary-bg); border: none; border-radius: 6px; cursor: pointer;">
+              <i class="fas fa-refresh"></i> Retry
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    function showMatchDetails(teamA, teamB, date) {
+      alert(`Match Details:\n\n${teamA} vs ${teamB}\n${date}\n\nMore detailed information coming soon!`);
+    }
+
+    // Mobile menu toggle functionality
+    document.addEventListener('DOMContentLoaded', function() {
+      const mobileToggle = document.querySelector('.mobile-menu-toggle');
+      const sidebar = document.querySelector('.sidebar');
+      const sidebarClose = document.querySelector('.sidebar-close');
+      const body = document.body;
+      
+      if (mobileToggle) {
+        mobileToggle.addEventListener('click', function() {
+          sidebar.classList.add('active');
+          body.classList.add('sidebar-open');
+          mobileToggle.classList.add('active');
+        });
+      }
+
+      if (sidebarClose) {
+        sidebarClose.addEventListener('click', function() {
+          sidebar.classList.remove('active');
+          body.classList.remove('sidebar-open');
+          mobileToggle.classList.remove('active');
+        });
+      }
+
+      // Close sidebar when clicking outside on mobile
+      document.addEventListener('click', function(e) {
+        if (window.innerWidth <= 768 && 
+            sidebar.classList.contains('active') && 
+            !sidebar.contains(e.target) && 
+            !mobileToggle.contains(e.target)) {
+          sidebar.classList.remove('active');
+          body.classList.remove('sidebar-open');
+          mobileToggle.classList.remove('active');
+        }
+      });
+
+      // Load matches when page loads
+      loadMatches();
+    });
+  </script>
+</body>
+</html>

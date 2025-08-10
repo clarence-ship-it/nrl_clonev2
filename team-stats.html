@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NRL Team Stats - Admin Panel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+             background: linear-gradient(135deg, #0f1419 0%, #1a1f2e 50%, #2d1b69 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 280px;
+             background: linear-gradient(135deg, #0f1419 0%, #1a1f2e 50%, #2d1b69 100%);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            box-shadow: 4px 0 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .sidebar h2 {
+            color: #1e3c72;
+            margin-bottom: 30px;
+            font-size: 24px;
+            text-align: center;
+            border-bottom: 2px solid #2a5298;
+            padding-bottom: 10px;
+        }
+
+        .nav-item {
+            margin-bottom: 15px;
+        }
+
+        .nav-item a {
+            display: block;
+            padding: 12px 16px;
+            text-decoration: none;
+            color: #ffffff;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-item a:hover {
+            background: linear-gradient(135deg, #2a5298, #1e3c72);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .nav-item a.active {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+        }
+
+        .team-stats-nav {
+            background: rgba(42, 82, 152, 0.1);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .team-stats-nav h3 {
+            color: #1e3c72;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .page-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .page-header h1 {
+            color: #000000;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .page-header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .admin-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .team-selector {
+            margin-bottom: 30px;
+        }
+
+        .team-selector select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            background: white;
+            transition: border-color 0.3s ease;
+        }
+
+        .team-selector select:focus {
+            outline: none;
+            border-color: #2a5298;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .form-section {
+            background: rgba(248, 249, 250, 0.8);
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .form-section h3 {
+            color: #1e3c72;
+            margin-bottom: 20px;
+            font-size: 20px;
+            border-bottom: 2px solid #2a5298;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #2a5298;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .matches-container {
+            margin-top: 20px;
+        }
+
+        .match-item {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid #eee;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .players-container {
+            margin-top: 20px;
+        }
+
+        .player-item {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid #eee;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2a5298, #1e3c72);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(42, 82, 152, 0.3);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-small {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+        .stats-preview {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .team-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .team-logo {
+            width: 80px;
+            height: 80px;
+            background: #f8f9fa;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #2a5298;
+            border: 3px solid #2a5298;
+        }
+
+        .team-name {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1e3c72;
+            margin-bottom: 10px;
+        }
+
+        .season-record {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .record-item {
+            text-align: center;
+            background: rgba(248, 249, 250, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .record-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2a5298;
+        }
+
+        .record-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .recent-matches {
+            margin-bottom: 30px;
+        }
+
+        .match-card {
+            background: rgba(248, 249, 250, 0.8);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .match-result {
+            font-weight: bold;
+            padding: 5px 10px;
+            border-radius: 5px;
+            color: white;
+        }
+
+        .match-result.win {
+            background: #28a745;
+        }
+
+        .match-result.loss {
+            background: #dc3545;
+        }
+
+        .match-result.draw {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .key-players {
+            margin-bottom: 30px;
+        }
+
+        .player-card {
+            background: rgba(248, 249, 250, 0.8);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .player-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .player-avatar {
+            width: 40px;
+            height: 40px;
+            background: #2a5298;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .toggle-view {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #2a5298, #1e3c72);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 15px 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            box-shadow: 0 5px 15px rgba(42, 82, 152, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .toggle-view:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(42, 82, 152, 0.4);
+        }
+
+        .hidden {
+            display: none;
+        }
+input[type="file"] {
+    padding: 8px;
+    border: 2px dashed #ddd;
+    border-radius: 5px;
+    background: #f9f9f9;
+    width: 100%;
+}
+
+input[type="file"]:hover {
+    border-color: #2a5298;
+}
+
+#logoPreview img {
+    border: 2px solid #ddd;
+    margin-top: 5px;
+}
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                position: fixed;
+                top: 0;
+                left: -100%;
+                height: 100vh;
+                z-index: 1000;
+                transition: left 0.3s ease;
+            }
+            
+            .sidebar.active {
+                left: 0;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: 10px;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .match-item,
+            .player-item {
+                grid-template-columns: 1fr;
+                gap: 10px;
+                text-align: center;
+            }
+            
+            .season-record {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <h2>NRL Admin</h2>
+            <nav>
+                <div class="nav-item">
+                    <a href="admin.html">Dashboard</a>
+                    <div class="nav-item">
+                        <a href="#team-stats" class="nav-link active">Manage Teams</a>
+                    </div>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="page-header">
+                <h1>Team Statistics Management</h1>
+                <p>Manage team information, stats, players, and recent matches for all NRL teams</p>
+            </div>
+
+            <!-- Admin Panel -->
+            <div class="admin-panel">
+                <div class="team-selector">
+                    <label for="teamSelect">Select Team to Edit:</label>
+                    <select id="teamSelect" onchange="loadTeamData();">
+                        <option value="">Choose a team...</option>
+                        <option value="broncos">Brisbane Broncos</option>
+                        <option value="cowboys">North Queensland Cowboys</option>
+                        <option value="titans">Gold Coast Titans</option>
+                        <option value="storm">Melbourne Storm</option>
+                        <option value="warriors">New Zealand Warriors</option>
+                        <option value="raiders">Canberra Raiders</option>
+                        <option value="sharks">Cronulla Sharks</option>
+                        <option value="dragons">St George Illawarra Dragons</option>
+                        <option value="rabbitohs">South Sydney Rabbitohs</option>
+                        <option value="roosters">Sydney Roosters</option>
+                        <option value="bulldogs">Canterbury Bulldogs</option>
+                        <option value="eels">Parramatta Eels</option>
+                        <option value="panthers">Penrith Panthers</option>
+                        <option value="tigers">Wests Tigers</option>
+                        <option value="manly">Manly Sea Eagles</option>
+                        <option value="knights">Newcastle Knights</option>
+                    </select>
+                </div>
+
+                <div class="form-grid">
+                    <!-- Team Information -->
+                    <div class="form-section">
+                        <h3>Team Information</h3>
+                        <div class="form-group">
+                            <label for="teamName">Team Name:</label>
+                            <input type="text" id="teamName" placeholder="e.g., Brisbane Broncos">
+                        </div>
+                      <div class="form-group">
+    <label for="teamLogo">Team Logo:</label>
+    <input type="file" id="teamLogo" accept=".png,.jpg,.jpeg" onchange="handleLogoUpload(this)">
+    <div id="logoPreview" style="margin-top: 10px;"></div>
+</div>
+                        <div class="form-group">
+                            <label for="totalPoints">Total Points Scored:</label>
+                            <input type="number" id="totalPoints" placeholder="e.g., 485">
+                        </div>
+                    </div>
+
+                    <!-- Season Record -->
+                    <div class="form-section">
+                        <h3>Season Record</h3>
+                        <div class="form-group">
+                            <label for="wins">Wins:</label>
+                            <input type="number" id="wins" placeholder="e.g., 15">
+                        </div>
+                        <div class="form-group">
+                            <label for="losses">Losses:</label>
+                            <input type="number" id="losses" placeholder="e.g., 8">
+                        </div>
+                        <div class="form-group">
+                            <label for="draws">Draws:</label>
+                            <input type="number" id="draws" placeholder="e.g., 1">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Matches -->
+                <div class="form-section">
+                    <h3>Recent Matches</h3>
+                    <div class="matches-container" id="matchesContainer">
+                        <!-- Matches will be added here -->
+                    </div>
+                    <button class="btn btn-secondary" onclick="addMatch()">Add Match</button>
+                </div>
+
+                <!-- Key Players -->
+                <div class="form-section">
+                    <h3>Key Players</h3>
+                    <div class="players-container" id="playersContainer">
+                        <!-- Players will be added here -->
+                    </div>
+                    <button class="btn btn-secondary" onclick="addPlayer()">Add Player</button>
+                </div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn btn-primary" onclick="saveTeamData()">Save Team Data</button>
+                    <button class="btn btn-success" onclick="loadTeamData()">Load Team Data</button>
+                </div>
+            </div>
+
+            <!-- Stats Preview -->
+            <div class="stats-preview" id="statsPreview">
+                <div class="team-header">
+                    <div class="team-logo" id="previewLogo"></div>
+                    <div class="team-name" id="previewName"></div>
+                </div>
+
+                <div class="season-record">
+                    <div class="record-item">
+                        <div class="record-number" id="previewWins"></div>
+                        <div class="record-label">Wins</div>
+                    </div>
+                    <div class="record-item">
+                        <div class="record-number" id="previewLosses"></div>
+                        <div class="record-label">Losses</div>
+                    </div>
+                    <div class="record-item">
+                        <div class="record-number" id="previewDraws"></div>
+                        <div class="record-label">Draws</div>
+                    </div>
+                    <div class="record-item">
+                        <div class="record-number" id="previewPoints"></div>
+                        <div class="record-label">Points</div>
+                    </div>
+                </div>
+
+                <div class="recent-matches">
+                    <h3>Recent Matches</h3>
+                    <div id="previewMatches">
+                        <!-- Matches will appear here -->
+                    </div>
+                </div>
+
+                <div class="key-players">
+                    <h3>Key Players</h3>
+                    <div id="previewPlayers">
+                        <!-- Players will appear here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+     <script>
+    function addMatch() {
+      const container = document.getElementById('matchesContainer');
+      const div = document.createElement('div');
+      div.className = 'match-item'; 
+      
+      div.innerHTML = `
+        <input type="date" placeholder="Date">
+        <input type="text" placeholder="Opponent">
+        <select>
+          <option value="Win">Win</option>
+          <option value="Loss">Loss</option>
+          <option value="Draw">Draw</option>
+        </select>
+        <input type="text" placeholder="Score">
+        <button onclick="this.parentElement.remove()">Remove</button>
+      `;
+      container.appendChild(div);
+        updatePreview();
+}
+
+function addPlayer() {
+    const container = document.getElementById('playersContainer');
+    const div = document.createElement('div');
+    div.className = 'player-item';
+    div.innerHTML = `
+        <input type="text" placeholder="Name">
+        <input type="text" placeholder="Position">
+        <input type="text" placeholder="Stats">
+        <button class="btn btn-danger btn-small" onclick="this.parentElement.remove(); updatePreview();">Remove</button>
+    `;
+    container.appendChild(div);
+    updatePreview();
+}
+
+    
+    function saveTeamData() {
+    const formData = new FormData();
+    const logoFile = document.getElementById('teamLogo').files[0];
+    
+    // Add basic team data
+    formData.append('teamKey', document.getElementById('teamSelect').value);
+    formData.append('name', document.getElementById('teamName').value);
+    formData.append('wins', document.getElementById('wins').value || 0);
+    formData.append('losses', document.getElementById('losses').value || 0);
+    formData.append('draws', document.getElementById('draws').value || 0);
+    formData.append('totalPoints', document.getElementById('totalPoints').value || 0);
+    
+    // Add logo file if selected
+    if (logoFile) {
+        formData.append('logo', logoFile);
+    }
+    
+    // Add matches data
+    const matchItems = document.querySelectorAll('#matchesContainer > div');
+    const matches = [];
+    matchItems.forEach(item => {
+        const inputs = item.querySelectorAll('input, select');
+        if (inputs[0].value && inputs[1].value) {
+            matches.push({
+                date: inputs[0].value,
+                opponent: inputs[1].value,
+                result: inputs[2].value,
+                score: inputs[3].value
+            });
+        }
+    });
+    formData.append('matches', JSON.stringify(matches));
+    
+    // Add players data
+    const playerItems = document.querySelectorAll('#playersContainer > div');
+    const players = [];
+    playerItems.forEach(item => {
+        const inputs = item.querySelectorAll('input');
+        if (inputs[0].value && inputs[1].value) {
+            players.push({
+                name: inputs[0].value,
+                position: inputs[1].value,
+                stats: inputs[2].value
+            });
+        }
+    });
+    formData.append('players', JSON.stringify(players));
+    
+    // Send to server
+    fetch('save_team.php', {
+        method: 'POST',
+        body: formData
+    })
+    .then(res => res.text())
+    .then(text => {
+        try {
+            const json = JSON.parse(text);
+            if (json.success) {
+                alert('Team saved successfully!');
+                updatePreview();
+            } else {
+                alert('Save failed: ' + (json.error || 'Unknown error'));
+            }
+        } catch (e) {
+            console.error('Server Error:', text);
+            alert('Save failed. See console for details.');
+        }
+    })
+    .catch(err => {
+        console.error('Fetch error:', err);
+        alert('Error sending data to server.');
+    });
+}
+
+    function loadTeamData() {
+    const key = document.getElementById('teamSelect').value;
+    if (!key) return alert('Select a team first.');
+
+    fetch(`get_team.php?teamKey=${key}`)
+        .then(res => res.json())
+        .then(team => {
+            if (team.error) {
+                alert('Error: ' + team.error);
+                return;
+            }
+
+            // Load basic team info
+            document.getElementById('teamName').value = team.name || '';
+            document.getElementById('wins').value = team.wins || 0;
+            document.getElementById('losses').value = team.losses || 0;
+            document.getElementById('draws').value = team.draws || 0;
+            document.getElementById('totalPoints').value = team.total_points || 0;
+
+            // Handle logo display (show existing logo if available)
+            const logoPreview = document.getElementById('logoPreview');
+            if (team.logo) {
+                logoPreview.innerHTML = `<img src="${team.logo}" style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover;">`;
+            } else {
+                logoPreview.innerHTML = '';
+            }
+
+            // Clear and reload matches
+            const matchCont = document.getElementById('matchesContainer');
+            matchCont.innerHTML = '';
+            (team.matches || []).forEach(match => {
+                const div = document.createElement('div');
+                div.className = 'match-item';
+                div.innerHTML = `
+                    <input type="date" value="${match.match_date || ''}">
+                    <input type="text" value="${match.opponent || ''}">
+                    <select>
+                        <option value="Win" ${match.result === 'Win' ? 'selected' : ''}>Win</option>
+                        <option value="Loss" ${match.result === 'Loss' ? 'selected' : ''}>Loss</option>
+                        <option value="Draw" ${match.result === 'Draw' ? 'selected' : ''}>Draw</option>
+                    </select>
+                    <input type="text" value="${match.score || ''}">
+                    <button class="btn btn-danger btn-small" onclick="this.parentElement.remove(); updatePreview();">Remove</button>
+                `;
+                matchCont.appendChild(div);
+            });
+
+            // Clear and reload players
+            const playerCont = document.getElementById('playersContainer');
+            playerCont.innerHTML = '';
+            (team.players || []).forEach(player => {
+                const div = document.createElement('div');
+                div.className = 'player-item';
+                div.innerHTML = `
+                    <input type="text" value="${player.name || ''}">
+                    <input type="text" value="${player.position || ''}">
+                    <input type="text" value="${player.stats || ''}">
+                    <button class="btn btn-danger btn-small" onclick="this.parentElement.remove(); updatePreview();">Remove</button>
+                `;
+                playerCont.appendChild(div);
+            });
+
+            // Update preview
+            updatePreview();
+        })
+        .catch(err => {
+            console.error('Load error:', err);
+            alert('Failed to load team data.');
+        });
+}
+
+  </script>
+  <script>
+function updatePreview() {
+  // Text Fields
+  const teamName = document.getElementById('teamName').value || 'Team Name';
+  const teamLogo = document.getElementById('logoPreview').querySelector('img') ? 
+    document.getElementById('logoPreview').innerHTML : 'XX';
+  const wins = document.getElementById('wins').value || 0;
+  const losses = document.getElementById('losses').value || 0;
+  const draws = document.getElementById('draws').value || 0;
+  const points = document.getElementById('totalPoints').value || 0;
+
+  // Update text preview
+  document.getElementById('previewName').textContent = teamName;
+  const previewLogo = document.getElementById('previewLogo');
+if (document.getElementById('logoPreview').querySelector('img')) {
+    const imgSrc = document.getElementById('logoPreview').querySelector('img').src;
+    previewLogo.innerHTML = `<img src="${imgSrc}" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">`;
+} else {
+    previewLogo.textContent = teamLogo.length > 3 ? teamLogo.substring(0, 2).toUpperCase() : teamLogo;
+}
+  document.getElementById('previewWins').textContent = wins;
+  document.getElementById('previewLosses').textContent = losses;
+  document.getElementById('previewDraws').textContent = draws;
+  document.getElementById('previewPoints').textContent = points;
+
+  // Matches
+  const matchItems = document.querySelectorAll('#matchesContainer > div');
+  const previewMatches = document.getElementById('previewMatches');
+  previewMatches.innerHTML = '';
+  matchItems.forEach(item => {
+    const inputs = item.querySelectorAll('input, select');
+    if (inputs[0].value && inputs[1].value) {
+      const div = document.createElement('div');
+      div.className = 'match-card';
+      div.innerHTML = `
+        <div><strong>${inputs[1].value}</strong><br><small>${inputs[0].value}</small></div>
+        <div>
+          <span class="match-result ${inputs[2].value.toLowerCase()}">${inputs[2].value}</span>
+          <small style="margin-left: 10px;">${inputs[3].value}</small>
+        </div>
+      `;
+      previewMatches.appendChild(div);
+    }
+  });
+
+  // Players
+  const playerItems = document.querySelectorAll('#playersContainer > div');
+  const previewPlayers = document.getElementById('previewPlayers');
+  previewPlayers.innerHTML = '';
+  playerItems.forEach(item => {
+    const inputs = item.querySelectorAll('input');
+    if (inputs[0].value && inputs[1].value) {
+      const div = document.createElement('div');
+      div.className = 'player-card';
+      div.innerHTML = `
+        <div class="player-info">
+          <div class="player-avatar">${inputs[0].value.substring(0, 2).toUpperCase()}</div>
+          <div>
+            <strong>${inputs[0].value}</strong><br>
+            <small>${inputs[1].value}</small>
+          </div>
+        </div>
+        <div><small>${inputs[2].value}</small></div>
+      `;
+      previewPlayers.appendChild(div);
+    }
+  });
+}
+document.addEventListener('input', () => updatePreview());
+
+function handleLogoUpload(input) {
+    const file = input.files[0];
+    const preview = document.getElementById('logoPreview');
+    
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            preview.innerHTML = `<img src="${e.target.result}" style="width: 60px; height: 60px; border-radius: 50%;">`;
+        };
+        reader.readAsDataURL(file);
+    }
+}
+function handleLogoUpload(input) {
+    const file = input.files[0];
+    const preview = document.getElementById('logoPreview');
+    
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            preview.innerHTML = `<img src="${e.target.result}" style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover;">`;
+        };
+        reader.readAsDataURL(file);
+    }
+}
+</script>
+
+</body>
+</html>

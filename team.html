@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Team Statistics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', 'Arial', sans-serif;
+      background: linear-gradient(135deg, #0a0a0a, #1a1a1a);
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      animation: fadeIn 0.8s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideInFromTop {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes cardSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .header-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 40px;
+      animation: slideInFromTop 0.6s ease-out;
+    }
+
+    h2 {
+      color: #ffffff;
+      font-size: 2.5rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      text-shadow: 0 4px 8px rgba(0,0,0,0.3);
+      margin: 0;
+    }
+
+    .back-button {
+      background: linear-gradient(135deg, #2a5298, #1e3c72);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 12px rgba(30, 60, 114, 0.3);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .back-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(30, 60, 114, 0.4);
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+    }
+
+    .back-button:active {
+      transform: translateY(0);
+      box-shadow: 0 4px 12px rgba(30, 60, 114, 0.3);
+    }
+
+    .back-button::before {
+      content: "←";
+      font-size: 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 24px;
+      margin-top: 30px;
+    }
+
+    .team-card {
+      background: linear-gradient(145deg, rgba(114, 110, 110, 0.95), rgba(140, 135, 135, 0.9));
+      backdrop-filter: blur(10px);
+      border-radius: 10px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3), 0 2px 8px rgba(0,0,0,0.2);
+      padding: 28px;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      border: 3px solid rgb(10, 130, 151);
+      animation: cardSlideIn 0.6s ease-out;
+      animation-fill-mode: both;
+    }
+
+    .team-card:nth-child(1) { animation-delay: 0.1s; }
+    .team-card:nth-child(2) { animation-delay: 0.2s; }
+    .team-card:nth-child(3) { animation-delay: 0.3s; }
+    .team-card:nth-child(4) { animation-delay: 0.4s; }
+    .team-card:nth-child(5) { animation-delay: 0.5s; }
+    .team-card:nth-child(6) { animation-delay: 0.6s; }
+
+    .team-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #2a5298, #1e3c72, #2a5298);
+      border-radius: 20px 20px 0 0;
+    }
+
+    .team-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 16px 48px rgba(0,0,0,0.4), 0 8px 16px rgba(0,0,0,0.3);
+      border-color: rgba(255,255,255,0.2);
+    }
+
+    .team-logo {
+      width: 72px;
+      height: 72px;
+      background: linear-gradient(135deg, #2a5298, #1e3c72);
+      color: white;
+      font-weight: 700;
+      font-size: 26px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 16px rgba(42, 82, 152, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    .team-card:hover .team-logo {
+      transform: scale(1.1) rotate(3deg);
+      box-shadow: 0 6px 20px rgba(42, 82, 152, 0.4);
+    }
+
+    .team-name {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: #ffffff;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .record {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      font-size: 14px;
+      margin-bottom: 20px;
+      font-weight: 500;
+    }
+
+    .record span {
+      background: rgba(255,255,255,0.1);
+      padding: 8px 12px;
+      border-radius: 8px;
+      color: #ffffff;
+      text-align: center;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(5px);
+    }
+
+    .record span:hover {
+      background: rgba(255,255,255,0.2);
+      transform: translateY(-2px);
+    }
+
+    .section {
+      margin-top: 24px;
+      padding: 20px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.1);
+      transition: all 0.3s ease;
+    }
+
+    .section:hover {
+      background: rgba(255,255,255,0.08);
+      border-color: rgba(255,255,255,0.15);
+    }
+
+    .section h4 {
+      margin-bottom: 12px;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section h4::before {
+      content: '';
+      width: 4px;
+      height: 16px;
+      background: linear-gradient(135deg, #2a5298, #1e3c72);
+      border-radius: 2px;
+    }
+
+    .mini-list {
+      font-size: 13px;
+      line-height: 1.6;
+      color: rgba(255,255,255,0.9);
+    }
+
+    .mini-list > div {
+      margin-bottom: 12px;
+      padding: 8px 12px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 8px;
+      border-left: 3px solid rgba(42, 82, 152, 0.5);
+      transition: all 0.3s ease;
+    }
+
+    .mini-list > div:hover {
+      background: rgba(255,255,255,0.1);
+      border-left-color: #2a5298;
+      transform: translateX(4px);
+    }
+
+    .mini-list > div:last-child {
+      margin-bottom: 0;
+    }
+
+    .match-result {
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      color: white;
+      font-size: 12px;
+      margin-left: 8px;
+      display: inline-block;
+      transition: all 0.3s ease;
+    }
+
+    .win { 
+      background: linear-gradient(135deg, #28a745, #20c997);
+      box-shadow: 0 2px 8px rgba(40, 167, 69, 0.3);
+    }
+    
+    .loss { 
+      background: linear-gradient(135deg, #dc3545, #e74c3c);
+      box-shadow: 0 2px 8px rgba(220, 53, 69, 0.3);
+    }
+    
+    .draw { 
+      background: linear-gradient(135deg, #ffc107, #f39c12);
+      color: #212529;
+      box-shadow: 0 2px 8px rgba(255, 193, 7, 0.3);
+    }
+
+    .match-result:hover {
+      transform: scale(1.05);
+    }
+
+    .loading {
+      text-align: center;
+      color: #ffffff;
+      font-size: 18px;
+      padding: 40px;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .error {
+      text-align: center;
+      color: #dc3545;
+      font-size: 18px;
+      padding: 40px;
+      background: rgba(220, 53, 69, 0.1);
+      border-radius: 12px;
+      border: 1px solid rgba(220, 53, 69, 0.3);
+    }
+.team-card.has-bg {
+  position: relative;
+  overflow: hidden;
+}
+
+.team-card.has-bg::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: inherit;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: blur(8px);
+  transform: scale(1.1);
+  z-index: 1;
+}
+
+.team-card.has-bg::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  z-index: 2;
+}
+
+.team-card.has-bg > * {
+  position: relative;
+  z-index: 3;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+.team-card.has-bg .section {
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.team-card.has-bg .record span {
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(5px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+    /* Mobile responsiveness */
+    @media (max-width: 768px) {
+      body {
+        padding: 16px;
+      }
+      
+      .header-container {
+        flex-direction: column;
+        gap: 20px;
+        text-align: center;
+      }
+      
+      h2 {
+        font-size: 2rem;
+      }
+      
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      
+      .team-card {
+        padding: 24px;
+      }
+      
+      .record {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Smooth scrolling */
+    html {
+      scroll-behavior: smooth;
+    }
+  </style>
+</head>
+<body>
+  <div class="header-container">
+    <h2>NRL Team Statistics</h2>
+    <a href="index.html" class="back-button">Back to Dashboard</a>
+  </div>
+  
+  <div class="grid" id="teamGrid">
+    <div class="loading">Loading team data...</div>
+  </div>
+
+  <script>
+    fetch('get_all_teams.php')
+      .then(res => res.json())
+      .then(teams => {
+        const grid = document.getElementById('teamGrid');
+        grid.innerHTML = '';
+
+        teams.forEach((team, index) => {
+          const div = document.createElement('div');
+   div.className = 'team-card';
+if (team.logo) {
+  div.classList.add('has-bg');
+  div.style.backgroundImage = `url('${team.logo}')`;
+  div.style.backgroundSize = 'cover';
+  div.style.backgroundPosition = 'center';
+  div.style.backgroundRepeat = 'no-repeat';
+}
+          div.style.animationDelay = `${index * 0.1}s`;
+          div.innerHTML = `
+            <div class="team-logo" style="${team.logo ? `background-image: url('${team.logo}'); background-size: cover; background-position: center; background-repeat: no-repeat;` : ''}">${team.logo ? '' : team.name.substring(0, 2).toUpperCase()}</div>
+            <div class="team-name">${team.name}</div>
+            <div class="record">
+              <span>Wins: ${team.wins}</span>
+              <span>Losses: ${team.losses}</span>
+              <span>Draws: ${team.draws}</span>
+              <span>Points: ${team.total_points}</span>
+            </div>
+
+            <div class="section">
+              <h4>Recent Matches</h4>
+              <div class="mini-list">
+                ${team.matches.map(match => `
+                  <div>
+                    ${match.opponent} (${match.match_date}):
+                    <span class="match-result ${match.result.toLowerCase()}">${match.result}</span>
+                    ${match.score}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="section">
+              <h4>Key Players</h4>
+              <div class="mini-list">
+                ${team.players.map(p => `<div><strong>${p.name}</strong> – ${p.position}<br><small>${p.stats}</small></div>`).join('')}
+              </div>
+            </div>
+          `;
+          grid.appendChild(div);
+        });
+      })
+      .catch(err => {
+        console.error('Failed to load teams:', err);
+        document.getElementById('teamGrid').innerHTML = '<div class="error">Error loading team data. Please try again later.</div>';
+      });
+  </script>
+</body>
+</html>

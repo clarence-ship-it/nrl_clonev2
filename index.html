@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NRL Clone - Your Ultimate Rugby League Destination</title>
+  
+  <!-- Enhanced Meta Tags for SEO -->
+  <meta name="description" content="Stay updated with the latest NRL news, match highlights, live scores, and team statistics. Your ultimate destination for rugby league content.">
+  <meta name="keywords" content="NRL, rugby league, sports news, match highlights, live scores">
+  <meta name="author" content="NRL Clone">
+  
+  <!-- Preload Critical Resources -->
+  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" as="style">
+
+  
+  <!-- Fonts and Stylesheets -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Google Translate -->
+  <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="images/PNG NRL.png">
+  
+  <style>
+    /* Critical CSS for above-the-fold content */
+    .visually-hidden {
+      position: absolute !important;
+      height: 1px; 
+      width: 1px;
+      overflow: hidden;
+      clip: rect(1px, 1px, 1px, 1px);
+      white-space: nowrap;
+    }
+    
+    .skip-link:focus {
+      position: absolute;
+      left: 1rem;
+      top: 1rem;
+      background: var(--accent);
+      color: var(--primary-bg);
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      z-index: 10000;
+      outline: 2px solid var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      box-shadow: 0 4px 20px rgba(0, 255, 136, 0.3);
+    }
+    
+    /* Loading animation for better UX */
+    .page-loader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--primary-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.5s ease;
+    }
+    
+    .page-loader.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    
+    .loader-spinner {
+      width: 50px;
+      height: 50px;
+      border: 3px solid rgba(0, 255, 136, 0.3);
+      border-top: 3px solid var(--accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    /* Enhanced Trending Layout Styles */
+    .trending-layout {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 0;
+      margin-top: 1.5rem;
+      min-height: 500px;
+    }
+    
+    .trending-main {
+      position: relative;
+      min-height: 500px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--card-bg, #2a2a2a);
+      border: 1px solid var(--border-color, #333333);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      transition: all 0.3s ease;
+    }
+    
+    .trending-main:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+    }
+    
+    .trending-side {
+      
+      border-radius: 16px;
+      padding: 1.5rem;
+      
+      height: 500px;
+      overflow-y: auto;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    }
+    
+    .trending-side::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    .trending-side::-webkit-scrollbar-track {
+      background: var(--secondary-bg, #1a1a1a);
+      border-radius: 3px;
+    }
+    
+    .trending-side::-webkit-scrollbar-thumb {
+      background: var(--accent, #00ff88);
+      border-radius: 3px;
+    }
+    
+    .trending-side::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-hover, #00cc6a);
+    }
+    
+    .trending-side-header {
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid var(--accent, #00ff88);
+    }
+    
+    .trending-side-header h3 {
+      color: var(--text-primary, #ffffff);
+      margin: 0;
+      font-size: 1.3rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .trending-side-header h3::before {
+      content: "📰";
+      font-size: 1.1rem;
+    }
+    
+    .trending-placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: var(--text-muted, #888888);
+      background: linear-gradient(135deg, var(--secondary-bg, #1a1a1a) 0%, var(--card-bg, #2a2a2a) 100%);
+    }
+    
+    .placeholder-content {
+      text-align: center;
+      padding: 2rem;
+    }
+    
+    .placeholder-content i {
+      font-size: 4rem;
+      margin-bottom: 1.5rem;
+      color: var(--accent, #00ff88);
+      opacity: 0.7;
+      animation: pulse 2s infinite;
+    }
+    
+    .placeholder-content h3 {
+      font-size: 1.5rem;
+      margin: 0;
+      color: var(--text-secondary, #cccccc);
+      font-weight: 600;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 0.7; }
+      50% { opacity: 1; }
+    }
+    
+    /* Side trending items styling */
+    .trending-side .feed-item.side-item {
+      display: flex;
+      gap: 1rem;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      border-radius: 12px;
+      background: var(--secondary-bg, #1a1a1a);
+      border: 1px solid transparent;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+      position: relative;
+  top: -43px;
+    }
+    
+    .trending-side .feed-item.side-item:hover {
+      background: var(--primary-bg, #0a0a0a);
+      
+      transform: translateX(5px);
+      box-shadow: 0 4px 15px rgba(0, 255, 136, 0.2);
+    }
+    
+    .trending-side .feed-item.side-item:last-child {
+      margin-bottom: 0;
+    }
+    
+    .trending-side .feed-item img {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 8px;
+      flex-shrink: 0;
+      border: 2px solid var(--border-color, #333333);
+    }
+    
+    .trending-side .feed-item .info h4 {
+      font-size: 0.80rem;
+      font-weight: 600;
+      margin: 0 0 0.5rem 0;
+      line-height: 1.3;
+      color: var(--text-primary, #ffffff);
+      display: -webkit-box;
+      
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    
+    .trending-side .feed-item .info p {
+      font-size: 0.85rem;
+      color: var(--text-secondary, #cccccc);
+      margin: 0 0 0.5rem 0;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    
+    .trending-side .feed-item .info time {
+      font-size: 0.75rem;
+      color: var(--text-muted, #888888);
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    
+    /* Main trending item styling */
+    .trending-main .feed-item {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 500px;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+    }
+    
+    .trending-main .feed-item .info {
+      position: relative;
+      z-index: 2;
+      padding: 2rem;
+      background: linear-gradient(transparent, rgba(0,0,0,0.9));
+      width: 100%;
+    }
+    
+    .trending-main .feed-item .info h4 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin: 0 0 1rem 0;
+      color: white;
+      text-shadow: 2px 2px 8px rgba(0,0,0,0.8);
+      line-height: 1.2;
+    }
+    
+    .trending-main .feed-item .info p {
+      font-size: 1.1rem;
+      color: #e0e0e0;
+      margin: 0 0 1rem 0;
+      line-height: 1.5;
+      text-shadow: 1px 1px 4px rgba(0,0,0,0.6);
+    }
+    
+    .trending-main .feed-item .info time {
+      font-size: 0.9rem;
+      color: #bbb;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    /* Responsive design */
+    @media (max-width: 1024px) {
+      .trending-layout {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+      
+      .trending-main {
+        min-height: 400px;
+      }
+      
+      .trending-side {
+        height: auto;
+        max-height: 400px;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .trending-layout {
+        gap: 1rem;
+      }
+      
+      .trending-main {
+        min-height: 300px;
+      }
+      
+      .trending-main .feed-item .info {
+        padding: 1.5rem;
+      }
+      
+      .trending-main .feed-item .info h4 {
+        font-size: 8px;
+      }
+      
+      .trending-main .feed-item .info p {
+        font-size: 1rem;
+      }
+      
+      .trending-side {
+        padding: 1rem;
+      }
+      
+      .trending-side .feed-item.side-item {
+        padding: 0.75rem;
+        gap: 0.75rem;
+      }
+      
+      .trending-side .feed-item img {
+        width: 60px;
+        height: 60px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Page Loader -->
+  <div class="page-loader" id="pageLoader">
+    <div class="loader-spinner"></div>
+  </div>
+  
+  <!-- Skip Link for Accessibility -->
+  <a href="#main-content" class="skip-link visually-hidden" tabindex="0">Skip to main content</a>
+  
+  <!-- Mobile Menu Toggle -->
+  <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle navigation menu">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+  
+  <!-- Enhanced Sidebar with Better Navigation -->
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <div class="sidebar-header">
+      <div class="logo">
+        <img src="images/PNG NRL.png" alt="NRL Logo" />
+        <span class="logo-text">NRL Clone</span>
+      </div>
+      <button class="sidebar-close" id="sidebarClose" aria-label="Close navigation">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <nav role="navigation" aria-label="Sidebar navigation">
+      <ul class="nav-menu">
+        <li class="nav-item">
+          <a href="news.html" class="nav-link">
+            <i class="fas fa-newspaper"></i>
+            <span>Posted News</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="https://www.lv33global.com/news/" class="nav-link" target="_blank" rel="noopener">
+            <i class="fas fa-globe"></i>
+            <span>Global News</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="Watch.html" class="nav-link">
+            <i class="fas fa-play-circle"></i>
+            <span>Must Watch Videos</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="all_matches.html" class="nav-link">
+            <i class="fas fa-calendar-alt"></i>
+            <span>All Matches</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="team.html" class="nav-link">
+            <i class="fas fa-chart-bar"></i>
+            <span>Team Statistics</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+    
+    <!-- Sidebar Footer -->
+    <div class="sidebar-footer">
+      <div class="theme-toggle">
+        <button id="themeToggle" aria-label="Toggle dark/light theme">
+          <i class="fas fa-moon"></i>
+        </button>
+      </div>
+    </div>
+  </aside>
+  
+  <!-- Main Content Area -->
+  <div class="main-container" id="main-content" tabindex="-1">
+    <!-- Enhanced Header Banner -->
+    <header class="top-banner" role="banner">
+      <div class="banner-content">
+        <div class="banner-text">
+          <h1 class="banner-title">"Get in the Game—NRL's Live and Unstoppable!"</h1>
+          <p class="banner-subtitle">Your ultimate destination for rugby league action</p>
+        </div>
+        <div class="banner-actions">
+          <button class="translate-btn" onclick="toggleTranslate()" id="translateButton" aria-live="polite">
+            <i class="fas fa-language"></i>
+            <span id="translateText">Translate to Tok Pisin</span>
+          </button>
+        </div>
+      </div>
+      <div class="banner-decoration"></div>
+    </header>
+
+    <!-- Hidden Google Translate Element -->
+    <div id="google_translate_element" aria-hidden="true"></div>
+
+    <!-- Enhanced Match Timeline Section -->
+    <section class="match-timeline" aria-label="Upcoming and recent matches">
+      <div class="section-header">
+        <h2 class="section-title">
+          <i class="fas fa-trophy"></i>
+          Match Timeline
+        </h2>
+        <a href="all_matches.html" class="view-all-btn">
+          View All <i class="fas fa-arrow-right"></i>
+        </a>
+      </div>
+      <div class="match-card-container">
+        <div class="match-card"></div>
+      </div>
+    </section>
+
+    <main>
+      <!-- Enhanced Trending News Section -->
+      <section class="main-feature" aria-label="Trending News">
+        <div class="section-header">
+          <h2 class="section-title">
+            <i class="fas fa-fire"></i>
+            Trending Now
+          </h2>
+        </div>
+        <div class="trending-layout">
+          <div class="trending-main" id="latestTrending" tabindex="0" aria-live="polite">
+            <div class="trending-placeholder">
+              <div class="placeholder-content">
+                <i class="fas fa-newspaper"></i>
+                <h3>Loading trending news...</h3>
+              </div>
+            </div>
+          </div>
+          <aside class="trending-side" id="previousTrending" aria-label="Previous trending news">
+            <div class="trending-side-header">
+              <h3>More Stories</h3>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Enhanced Video Section -->
+      <section class="video-section" aria-label="Must-Watch Videos">
+        <div class="section-header">
+          <h2 class="section-title">
+            <i class="fas fa-video"></i>
+            Must-Watch Videos
+          </h2>
+          <a href="Watch.html" class="view-all-btn">
+            View All <i class="fas fa-arrow-right"></i>
+          </a>
+        </div>
+        <div class="video-carousel-wrapper">
+          <div class="video-carousel" id="videoCarousel">
+            <!-- Video cards will be loaded here -->
+          </div>
+        </div>
+        
+        <!-- Enhanced Team Logos Carousel -->
+        <div class="logo-carousel-container" aria-label="Team Logos">
+          <div class="section-header">
+            <h3 class="section-title">
+              <i class="fas fa-shield-alt"></i>
+              NRL Teams
+            </h3>
+          </div>
+          <div class="logo-carousel">
+            <button class="carousel-nav prev" onclick="scrollCarousel(-1)" aria-label="Scroll left">
+              <i class="fas fa-chevron-left"></i>
+            </button>
+            <button class="carousel-nav next" onclick="scrollCarousel(1)" aria-label="Scroll right">
+              <i class="fas fa-chevron-right"></i>
+            </button>
+            <div class="logo-track" id="logoTrack"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Promotional Section (Enhanced) -->
+   <!-- Replace the promo-section with RSS feed -->
+<!-- Replace the promo-section with RSS feed -->
+<section class="rss-feed-section" aria-label="RSS Feed" style="margin-top: 30px;">
+  <h2 class="section-title">
+    <i class="fas fa-trophy"></i>
+    Live Casino News update
+  </h2>
+  <!-- Elfsight RSS Feed | Untitled RSS Feed -->
+  <script src="https://static.elfsight.com/platform/platform.js" async></script>
+  <div class="elfsight-app-9366b805-c84b-4869-9048-b3ddf470fc19" data-elfsight-app-lazy"></div>
+</section>
+      <!-- Enhanced Latest News Section -->
+      <section class="tabs-section" aria-label="Latest News">
+        <div class="section-header">
+          <h2 class="section-title">
+            <i class="fas fa-clock"></i>
+            Latest News
+          </h2>
+          <div class="news-filters">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="matches">Matches</button>
+            <button class="filter-btn" data-filter="transfers">Transfers</button>
+            <button class="filter-btn" data-filter="injuries">Injuries</button>
+          </div>
+        </div>
+        <div id="news" class="tab-pane">
+          <div class="tab-grid" id="newsGrid">
+            <!-- News cards will be loaded here -->
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Enhanced Footer -->
+    <footer class="site-footer" role="contentinfo">
+      <div class="footer-container">
+        <div class="footer-content">
+          <div class="footer-section footer-about">
+            <div class="footer-logo">
+              <img src="images/PNG NRL.png" alt="NRL Logo" />
+              <span class="footer-logo-text">NRL Clone</span>
+            </div>
+            <p class="footer-description">
+              Your ultimate destination for NRL news, match highlights, and live updates. 
+              Stay connected with the game you love with real-time scores, expert analysis, 
+              and exclusive content.
+            </p>
+            <div class="footer-stats">
+              <div class="stat-item">
+                <span class="stat-number">17</span>
+                <span class="stat-label">Teams</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-number">1000+</span>
+                <span class="stat-label">Articles</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-number">24/7</span>
+                <span class="stat-label">Coverage</span>
+              </div>
+            </div>
+          </div>
+          
+          <nav class="footer-section footer-links" aria-label="Footer quick links">
+            <h3>Quick Links</h3>
+            <ul>
+              <li><a href="news.html"><i class="fas fa-newspaper"></i> Posted News</a></li>
+              <li><a href="https://www.lv33global.com/news/" target="_blank" rel="noopener"><i class="fas fa-globe"></i> Global News</a></li>
+              <li><a href="Watch.html"><i class="fas fa-play-circle"></i> Must Watch Videos</a></li>
+              <li><a href="all_matches.html"><i class="fas fa-calendar-alt"></i> All Matches</a></li>
+              <li><a href="team.html"><i class="fas fa-chart-bar"></i> Team Statistics</a></li>
+            </ul>
+          </nav>
+          
+          <div class="footer-section footer-contact">
+            <h3>Contact Info</h3>
+            <div class="contact-item">
+              <i class="fas fa-envelope" aria-hidden="true"></i>
+              <a href="mailto:info@nrlclone.com">info@nrlclone.com</a>
+            </div>
+            <div class="contact-item">
+              <i class="fas fa-phone" aria-hidden="true"></i>
+              <a href="tel:+15551234567">+1 (555) 123-4567</a>
+            </div>
+            <div class="contact-item">
+              <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+              <span>123 Sports Ave, Sydney, NSW</span>
+            </div>
+            <div class="contact-item">
+              <i class="fas fa-clock" aria-hidden="true"></i>
+              <span>24/7 Support Available</span>
+            </div>
+          </div>
+          
+          <div class="footer-section footer-social">
+            <h3>Follow Us</h3>
+            <p class="social-description">Stay connected for the latest updates</p>
+            <div class="social-links">
+              <a href="#" class="social-link facebook" aria-label="Facebook" target="_blank" rel="noopener">
+                <i class="fab fa-facebook-f"></i>
+              </a>
+              <a href="#" class="social-link twitter" aria-label="Twitter" target="_blank" rel="noopener">
+                <i class="fab fa-twitter"></i>
+              </a>
+              <a href="#" class="social-link instagram" aria-label="Instagram" target="_blank" rel="noopener">
+                <i class="fab fa-instagram"></i>
+              </a>
+              <a href="#" class="social-link linkedin" aria-label="LinkedIn" target="_blank" rel="noopener">
+                <i class="fab fa-linkedin-in"></i>
+              </a>
+              <a href="#" class="social-link youtube" aria-label="YouTube" target="_blank" rel="noopener">
+                <i class="fab fa-youtube"></i>
+              </a>
+            </div>
+            
+            <!-- Newsletter Signup -->
+            <div class="newsletter-signup">
+              <h4>Newsletter</h4>
+              <form class="newsletter-form">
+                <input type="email" placeholder="Enter your email" required>
+                <button type="submit" aria-label="Subscribe to newsletter">
+                  <i class="fas fa-paper-plane"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+        
+        <div class="footer-bottom">
+          <div class="footer-bottom-content">
+            <p>&copy; 2025 NRL Clone. All rights reserved. Built with ❤️ for rugby league fans.</p>
+            <div class="footer-bottom-links">
+              <a href="privacy.html">Privacy Policy</a>
+              <a href="term_of_service.html">Terms of Service</a>
+              <a href="cookie.html">Cookie Policy</a>
+              <a href="#" id="backToTop" class="back-to-top">
+                <i class="fas fa-arrow-up"></i> Back to Top
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- All JavaScript remains the same but with enhancements -->
+  <script>
+    // Enhanced page loading
+    window.addEventListener('load', function() {
+      const loader = document.getElementById('pageLoader');
+      setTimeout(() => {
+        loader.classList.add('hidden');
+      }, 500);
+    });
+
+    // Mobile menu functionality
+    const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+    const sidebar = document.getElementById('sidebar');
+    const sidebarClose = document.getElementById('sidebarClose');
+
+    mobileMenuToggle.addEventListener('click', () => {
+      sidebar.classList.add('active');
+      document.body.classList.add('sidebar-open');
+    });
+
+    sidebarClose.addEventListener('click', () => {
+      sidebar.classList.remove('active');
+      document.body.classList.remove('sidebar-open');
+    });
+
+    // Close sidebar when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!sidebar.contains(e.target) && !mobileMenuToggle.contains(e.target)) {
+        sidebar.classList.remove('active');
+        document.body.classList.remove('sidebar-open');
+      }
+    });
+
+    // Back to top functionality
+    const backToTop = document.getElementById('backToTop');
+    backToTop.addEventListener('click', (e) => {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Show/hide back to top button
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 300) {
+        backToTop.style.opacity = '1';
+      } else {
+        backToTop.style.opacity = '0';
+      }
+    });
+
+    // Newsletter form
+    document.querySelector('.newsletter-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = e.target.querySelector('input[type="email"]').value;
+      // Add your newsletter signup logic here
+      alert('Thank you for subscribing!');
+      e.target.reset();
+    });
+
+ // News filters
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        // Add filtering logic here
+      });
+    });
+
+    // Theme toggle functionality
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = themeToggle.querySelector('i');
+    
+    // Check for saved theme preference or default to 'dark'
+    const currentTheme = localStorage.getItem('theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', currentTheme);
+    
+    // Update icon based on current theme
+    if (currentTheme === 'light') {
+      themeIcon.className = 'fas fa-sun';
+    } else {
+      themeIcon.className = 'fas fa-moon';
+    }
+    
+    themeToggle.addEventListener('click', () => {
+      const currentTheme = document.documentElement.getAttribute('data-theme');
+      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      
+      document.documentElement.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+      
+      // Update icon with animation
+      themeToggle.style.transform = 'rotate(180deg)';
+      setTimeout(() => {
+        if (newTheme === 'light') {
+          themeIcon.className = 'fas fa-sun';
+        } else {
+          themeIcon.className = 'fas fa-moon';
+        }
+        themeToggle.style.transform = 'rotate(0deg)';
+      }, 150);
+    });
+  </script>
+
+  <!-- Original JavaScript (keeping all existing functionality) -->
+  <script>
+    // Smooth Infinite Carousel Implementation
+
+let teamLogos = [
+  { id: 1, teamName: "Brisbane Broncos", logoUrl: "images/teams/broncos.jpg", redirectUrl: "https://www.broncos.com.au" },
+  { id: 2, teamName: "Melbourne Storm", logoUrl: "images/teams/storm.jpg", redirectUrl: "https://www.melbournestorm.com.au" },
+  { id: 3, teamName: "Sydney Roosters", logoUrl: "images/teams/rooster.jpg", redirectUrl: "https://www.roosters.com.au" },
+  { id: 4, teamName: "South Sydney Rabbitohs", logoUrl: "images/teams/rabbit.jpg", redirectUrl: "https://www.rabbitohs.com.au" },
+  { id: 5, teamName: "Penrith Panthers", logoUrl: "images/teams/panthers.jpg", redirectUrl: "https://www.penrithpanthers.com.au" },
+  { id: 6, teamName: "North Queensland Cowboys", logoUrl: "images/teams/cowboys.jpg", redirectUrl: "https://www.cowboys.com.au" },
+  { id: 7, teamName: "Parramatta Eels", logoUrl: "images/teams/eels.jpg", redirectUrl: "https://www.parraeels.com.au" },
+  { id: 8, teamName: "Canterbury Bulldogs", logoUrl: "images/teams/bulldogs.jpg", redirectUrl: "https://www.bulldogs.com.au" },
+  { id: 9, teamName: "Canberra Raiders", logoUrl: "images/teams/raiders.jpg", redirectUrl: "https://www.raiders.com.au/" },
+  { id: 10, teamName: "Cronulla‑Sutherland Sharks", logoUrl: "images/teams/sharks.jpg", redirectUrl: "https://www.sharks.com.au/" },
+  { id: 11, teamName: "Dolphins", logoUrl: "images/teams/dolphins.jpg", redirectUrl: "https://www.dolphinsnrl.com.au/" },
+  { id: 12, teamName: "Gold Coast Titans", logoUrl: "images/teams/titans.jpg", redirectUrl: "https://www.titans.com.au/" },
+  { id: 13, teamName: "Manly Warringah Sea Eagles", logoUrl: "images/teams/eagles.jpg", redirectUrl: "https://www.seaeagles.com.au/" },
+  { id: 14, teamName: "Newcastle Knights", logoUrl: "images/teams/knights.jpg", redirectUrl: "https://www.newcastleknights.com.au/" },
+  { id: 15, teamName: "New Zealand Warriors", logoUrl: "images/teams/warriors.jpg", redirectUrl: "https://www.warriors.kiwi/" },
+  { id: 16, teamName: "St. George Illawarra Dragons", logoUrl: "images/teams/dragons.jpg", redirectUrl: "https://www.dragons.com.au/" },
+  { id: 17, teamName: "Wests Tigers", logoUrl: "images/teams/west.jpg", redirectUrl: "https://www.weststigers.com.au/" }
+];
+
+let isAnimating = false;
+let animationId;
+let currentTranslateX = 0;
+const ITEM_WIDTH = 140; // 120px width + 20px gap
+const ANIMATION_SPEED = 1.0; // pixels per frame
+
+// Initialize carousel with smooth animation
+function initializeCarousel() {
+  const logoTrack = document.getElementById('logoTrack');
+  
+  if (teamLogos.length === 0) {
+    logoTrack.innerHTML = `
+      <div class="empty-state">
+        <i class="fas fa-images"></i>
+        <h3>No Team Logos Yet</h3>
+        <p>Add your first team logo to get started</p>
+      </div>
+    `;
+    return;
+  }
+
+  // Create seamless loop by tripling the logos
+  const multipliedLogos = [...teamLogos, ...teamLogos, ...teamLogos];
+  
+  logoTrack.innerHTML = multipliedLogos.map(logo => `
+    <div class="logo-item" onclick="redirectToTeam('${logo.redirectUrl}')">
+      <img src="${logo.logoUrl}" alt="${logo.teamName || 'Team Logo'}" loading="lazy">
+      ${logo.teamName ? `<div class="team-name">${logo.teamName}</div>` : ''}
+    </div>
+  `).join('');
+
+  // Start from the middle set
+  currentTranslateX = -teamLogos.length * ITEM_WIDTH;
+  logoTrack.style.transform = `translateX(${currentTranslateX}px)`;
+  
+  startSmoothAnimation();
+}
+
+// Smooth continuous animation
+function smoothAnimate() {
+  const logoTrack = document.getElementById('logoTrack');
+  if (!logoTrack) return;
+
+  currentTranslateX -= ANIMATION_SPEED;
+  
+  // Reset position when reaching the end of second set
+  const resetPoint = -teamLogos.length * 2 * ITEM_WIDTH;
+  if (currentTranslateX <= resetPoint) {
+    currentTranslateX = -teamLogos.length * ITEM_WIDTH;
+  }
+  
+  logoTrack.style.transform = `translateX(${currentTranslateX}px)`;
+  
+  if (isAnimating) {
+    animationId = requestAnimationFrame(smoothAnimate);
+  }
+}
+
+// Start smooth animation
+function startSmoothAnimation() {
+  if (!isAnimating) {
+    isAnimating = true;
+    smoothAnimate();
+  }
+}
+
+// Stop smooth animation
+function stopSmoothAnimation() {
+  isAnimating = false;
+  if (animationId) {
+    cancelAnimationFrame(animationId);
+  }
+}
+
+// Manual navigation with smooth transition back to auto-scroll
+function scrollCarousel(direction) {
+  const logoTrack = document.getElementById('logoTrack');
+  if (!logoTrack) return;
+
+  // Temporarily stop auto animation
+  stopSmoothAnimation();
+  
+  // Calculate new position
+  const moveDistance = direction * ITEM_WIDTH * 3; // Move 3 items at a time
+  currentTranslateX += moveDistance;
+  
+  // Handle boundaries
+  const resetPoint = -teamLogos.length * 2 * ITEM_WIDTH;
+  const startPoint = 0;
+  
+  if (currentTranslateX <= resetPoint) {
+    currentTranslateX = -teamLogos.length * ITEM_WIDTH;
+  } else if (currentTranslateX >= startPoint) {
+    currentTranslateX = -teamLogos.length * ITEM_WIDTH;
+  }
+  
+  // Apply smooth transition
+  logoTrack.style.transition = 'transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+  logoTrack.style.transform = `translateX(${currentTranslateX}px)`;
+  
+  // Resume auto animation after manual navigation
+  setTimeout(() => {
+    logoTrack.style.transition = 'none';
+    startSmoothAnimation();
+  }, 600);
+}
+
+// Add hover pause functionality
+function addHoverListeners() {
+  const logoCarousel = document.querySelector('.logo-carousel');
+  
+  logoCarousel.addEventListener('mouseenter', () => {
+    stopSmoothAnimation();
+  });
+  
+  logoCarousel.addEventListener('mouseleave', () => {
+    startSmoothAnimation();
+  });
+}
+
+// Redirect to team page
+function redirectToTeam(url) {
+  window.open(url, '_blank');
+}
+
+// Initialize when DOM is loaded
+document.addEventListener("DOMContentLoaded", () => {
+  initializeCarousel();
+  addHoverListeners();
+});
+  </script>
+
+  <!-- All other original scripts remain the same -->
+  <script>
+    // Global variables for trending swap functionality
+    let allTrendingItems = [];
+    let currentMainIndex = 0;
+    let isTranslated = false;
+
+    // Translation functionality
+    function toggleTranslate() {
+      const button = document.getElementById('translateButton');
+      const buttonText = document.getElementById('translateText');
+      
+      // Add loading state
+      button.classList.add('loading');
+      buttonText.style.opacity = '0';
+      
+      setTimeout(() => {
+        if (!isTranslated) {
+          // Translate to Tok Pisin
+          translateToTokPisin();
+          buttonText.textContent = 'Back to English';
+          isTranslated = true;
+        } else {
+          // Back to English
+          translateToEnglish();
+          buttonText.textContent = 'Translate to Tok Pisin';
+          isTranslated = false;
+        }
+        
+        // Remove loading state
+        setTimeout(() => {
+          button.classList.remove('loading');
+          buttonText.style.opacity = '1';
+        }, 1000);
+      }, 500);
+    }
+
+    function translateToTokPisin() {
+      const selectElement = document.querySelector('#google_translate_element select');
+      if (selectElement) {
+        selectElement.value = 'tpi';
+        selectElement.dispatchEvent(new Event('change'));
+      } else {
+        if (window.google && window.google.translate) {
+          const translateElement = new google.translate.TranslateElement({
+            pageLanguage: 'en',
+            includedLanguages: 'tpi'
+          });
+          translateElement.showBanner(false);
+        }
+      }
+    }
+
+    function translateToEnglish() {
+      const selectElement = document.querySelector('#google_translate_element select');
+      if (selectElement) {
+        selectElement.value = 'en';
+        selectElement.dispatchEvent(new Event('change'));
+      } else {
+        window.location.reload();
+      }
+    }
+
+    // Helper function to create main trending item
+    function createMainTrendingItem(item, index) {
+      const feedItem = document.createElement("div");
+      feedItem.className = "feed-item";
+      feedItem.style.position = 'relative';
+      feedItem.style.minHeight = '400px';
+      feedItem.style.borderRadius = '16px';
+      feedItem.style.overflow = 'hidden';
+      feedItem.style.display = 'flex';
+      feedItem.style.alignItems = 'flex-end';
+      feedItem.dataset.index = index;
+
+      // Check if item has a YouTube video URL in the link field
+      if (item.link && item.link.includes('youtube.com')) {
+        const videoId = extractVideoId(item.link);
+        if (videoId) {
+          feedItem.innerHTML = `
+            <iframe 
+              width="100%" 
+              height="100%" 
+              src="https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&loop=1&playlist=${videoId}&controls=1&modestbranding=1&rel=0" 
+              frameborder="0" 
+              allowfullscreen
+              allow="autoplay; encrypted-media"
+              style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0;">
+            </iframe>
+            <div style="position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(0,0,0,0.9)); padding: 40px 30px 30px; z-index: 1;">
+              <div class="info" style="color: white;">
+                <h4 >${item.title}</h4>
+                <p style="font-size: 16px; color: #e0e0e0; margin: 10px 0; line-height: 1.5;">${item.description.slice(0, 120)}...</p>
+                <time style="font-size: 14px; color: #bbb; display: flex; align-items: center;"><i class="fas fa-clock" style="margin-right: 8px;"></i>${formatTimeAgo(item.date_uploaded)}</time>
+              </div>
+            </div>
+          `;
+        }
+      } else {
+        // Fallback to image background if no video
+        feedItem.style.backgroundImage = `url('${item.image}')`;
+        feedItem.style.backgroundSize = 'cover';
+        feedItem.style.backgroundPosition = 'center';
+        feedItem.style.backgroundRepeat = 'no-repeat';
+        feedItem.style.padding = '30px';
+
+        feedItem.innerHTML = `
+          <div style="position:absolute; inset:0; background:rgba(0,0,0,0.7); z-index:0; border-radius:16px;"></div>
+          <div class="info" style="position:relative; z-index:1; color: white;">
+            <h4 style="font-size: 32px; margin-bottom: 15px; font-weight: 700; text-shadow: 2px 2px 8px rgba(0,0,0,0.8);">${item.title}</h4>
+            <p style="font-size: 16px; color: #e0e0e0; margin-bottom: 10px; line-height: 1.5;">${item.description.slice(0, 80)}...</p>
+            <time style="font-size: 14px; color: #bbb; display: flex; align-items: center;"><i class="fas fa-clock" style="margin-right: 8px;"></i>${formatTimeAgo(item.date_uploaded)}</time>
+          </div>
+        `;
+      }
+
+      return feedItem;
+    }
+
+    // Helper function to create side trending items
+    function createSideTrendingItem(item, index) {
+      const feedItem = document.createElement("a");
+      feedItem.className = "feed-item side-item";
+      feedItem.href = "#";
+      feedItem.dataset.index = index;
+      
+      const shortDesc = item.description.length > 80 
+        ? item.description.slice(0, item.description.lastIndexOf(" ", 80)) + "..." 
+        : item.description;
+
+      feedItem.style.display = 'flex';
+      feedItem.style.gap = '15px';
+      feedItem.innerHTML = `
+        <img src="${item.image}" alt="Thumbnail" style="width: 90px; height: 90px; object-fit: cover; border-radius: 8px; flex-shrink: 0;" />
+        <div class="info" style="flex: 1;">
+          <h4 >${item.title}</h4>
+          <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; line-height: 1.4;">${shortDesc}</p>
+          <time style="font-size: 12px; color: var(--text-muted); display: flex; align-items: center;"><i class="fas fa-clock" style="margin-right: 6px;"></i>${formatTimeAgo(item.date_uploaded)}</time>
+        </div>
+      `;
+
+      // Add click event for swapping
+      feedItem.addEventListener('click', (e) => {
+        e.preventDefault();
+        swapTrendingItems(parseInt(feedItem.dataset.index));
+      });
+
+      return feedItem;
+    }
+
+    // Main swap function
+    function swapTrendingItems(clickedIndex) {
+      if (clickedIndex === currentMainIndex) return;
+
+      const mainContainer = document.getElementById("latestTrending");
+      const sideContainer = document.getElementById("previousTrending");
+      
+      mainContainer.classList.add('loading');
+      sideContainer.classList.add('loading');
+
+      currentMainIndex = clickedIndex;
+
+      setTimeout(() => {
+        renderTrendingItems();
+        
+        mainContainer.classList.add('swap-animation');
+        
+        setTimeout(() => {
+          mainContainer.classList.remove('loading', 'swap-animation');
+          sideContainer.classList.remove('loading');
+        }, 500);
+      }, 100);
+    }
+
+    // Function to render all trending items
+    function renderTrendingItems() {
+      const latestContainer = document.getElementById("latestTrending");
+      const previousContainer = document.getElementById("previousTrending");
+
+      latestContainer.innerHTML = '';
+      previousContainer.innerHTML = '';
+
+      if (allTrendingItems.length === 0) return;
+
+      const mainItem = createMainTrendingItem(allTrendingItems[currentMainIndex], currentMainIndex);
+      latestContainer.appendChild(mainItem);
+
+      allTrendingItems.forEach((item, index) => {
+        if (index !== currentMainIndex) {
+          const sideItem = createSideTrendingItem(item, index);
+          previousContainer.appendChild(sideItem);
+        }
+      });
+    }
+
+    // All other original functions remain the same
+    function formatTimeAgo(dateString) {
+      const date = new Date(dateString);
+      const now = new Date();
+      const diff = Math.floor((now - date) / 1000);
+
+      if (diff < 60) return `${diff} sec ago`;
+      if (diff < 3600) return `${Math.floor(diff / 60)} min ago`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)} hr ago`;
+      return `${Math.floor(diff / 86400)} day(s) ago`;
+    }
+
+    function extractVideoId(url) {
+      const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|v\/))([\w-]{11})/);
+      return match ? match[1] : null;
+    }
+
+    // Load functions
+    async function loadNews() {
+      try {
+        const res = await fetch("get_news.php");
+        const newsList = await res.json();
+        const newsGrid = document.getElementById("newsGrid");
+        newsGrid.innerHTML = '';
+
+        newsList.forEach(item => {
+          const card = document.createElement("div");
+          card.className = "tab-card";
+          card.innerHTML = `
+            <a href="${item.link}" target="_blank" style="text-decoration: none; color: inherit;">
+              <img src="${item.image}" alt="News Image" loading="lazy">
+              <div class="tab-card-content">
+                <h4>${item.title}</h4>
+                <p style="font-size: 10px; color: var(--text-secondary);">${item.content?.slice(0, 100) || ''}...</p>
+                <time><i class="fas fa-clock"></i> ${item.date || 'Just now'}</time>
+              </div>
+            </a>
+          `;
+          newsGrid.appendChild(card);
+        });
+
+      } catch (err) {
+        console.error("Failed to load news:", err);
+      }
+    }
+
+    async function loadMatches() {
+      try {
+        const res = await fetch("get_matches.php");
+        const matchList = await res.json();
+        const matchContainer = document.querySelector(".match-timeline .match-card-container");
+
+        matchContainer.innerHTML = `<div class="match-card full-match-group"></div>`;
+        const wrapper = matchContainer.querySelector(".full-match-group");
+
+        matchList.forEach((item, index) => {
+          const matchTime = new Date(item.schedule);
+          const isFuture = matchTime > new Date();
+          const isFinished = item.score_a != null && item.score_b != null;
+
+          const dayLabel = isFuture
+            ? matchTime.toLocaleDateString(undefined, { weekday: 'long' })
+            : matchTime.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+
+          const timeLabel = isFuture
+            ? matchTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            : "Full Time";
+
+          const buttonLabel = isFuture ? "Get Tickets" : "Highlights";
+          const bottomLabel = item.round_name || item.match_number || "";
+
+          const box = document.createElement("div");
+          box.className = "compact-match";
+          box.innerHTML = `
+            <div class="match-header" style="min-width: 80px; text-align: center;">
+              <img src="${item.division_logo}" alt="League" />
+              <h4>${item.division_name}</h4>
+            </div>
+            <div style="flex: 1;">
+              <div class="match-datetime">
+                <span class="match-day">${dayLabel}</span>
+                <span class="match-time"> / ${timeLabel}</span>
+              </div>
+              <div class="teams">
+                <div class="team-row">
+                  <img src="${item.team_a_logo}" alt="${item.team_a}" />
+                  <span>${item.team_a}</span>
+                  ${isFinished ? `<strong>${item.score_a}</strong>` : ""}
+                </div>
+                <div class="team-row">
+                  <img src="${item.team_b_logo}" alt="${item.team_b}" />
+                  <span>${item.team_b}</span>
+                  ${isFinished ? `<strong>${item.score_b}</strong>` : ""}
+                </div>
+              </div>
+              <div class="match-button">
+                ${item.match_link ? `<a href="${item.match_link}" target="_blank"><button>${buttonLabel}</button></a>` : ""}
+              </div>
+              <div class="match-label">${bottomLabel}</div>
+            </div>
+          `;
+
+          wrapper.appendChild(box);
+         
+        });
+
+      } catch (err) {
+        console.error("Failed to load matches:", err);
+      }
+    }
+
+    async function loadVideos() {
+      try {
+        const res = await fetch("get_videos.php");
+        const videos = await res.json();
+        const container = document.getElementById("videoCarousel");
+        container.innerHTML = '';
+
+        videos.forEach(video => {
+          const videoId = video.youtube_url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|v\/))([\w-]{11})/);
+          if (videoId && videoId[1]) {
+            const wrapper = document.createElement("div");
+            wrapper.className = "video-card";
+            wrapper.innerHTML = `
+              <iframe width="100%" height="200" src="https://www.youtube.com/embed/${videoId[1]}" frameborder="0" allowfullscreen loading="lazy"></iframe>
+              <div class="video-card-content">
+                <h4>${video.title}</h4>
+                <p>${video.description}</p>
+              </div>
+            `;
+            container.appendChild(wrapper);
+          }
+        });
+      } catch (err) {
+        console.error("Failed to load videos:", err);
+      }
+    }
+
+    async function loadTrending() {
+      try {
+        const res = await fetch("get_trending.php");
+        const trendingList = await res.json();
+
+        trendingList.sort((a, b) => new Date(b.date_uploaded) - new Date(a.date_uploaded));
+        
+        allTrendingItems = trendingList;
+        currentMainIndex = 0;
+        
+        renderTrendingItems();
+        
+      } catch (err) {
+        console.error("Failed to load trending items:", err);
+      }
+    }
+
+    // Initialize everything
+    window.onload = () => {
+      loadNews();
+      loadMatches();
+      loadVideos();
+      loadTrending();
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+    "broncos": {
+        "teamKey": "broncos",
+        "name": "Brisbane Broncos",
+        "logo": "BB",
+        "wins": 15,
+        "losses": 4,
+        "draws": 3,
+        "totalPoints": 45,
+        "matches": [
+            {
+                "date": "2025-07-01",
+                "opponent": "34",
+                "result": "Win",
+                "score": "34"
+            }
+        ],
+        "players": [
+            {
+                "name": " asfsgf",
+                "position": "asdfgsag",
+                "stats": "asgsafg"
+            }
+        ]
+    }
+}

@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard - NRL Clone</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="adminstyle.css" />
+   
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+  <div class="logo">
+    <img src="images/PNG NRL.png" alt="NRL Logo" style="width: 200px;">
+  </div>
+  <nav>
+    <ul>
+      <li><a href="#" onclick="openModal()">Add News</a></li>
+      <li><a href="#" onclick="openMatchModal()">Add Match</a></li>
+      <li><a href="#" onclick="openTrendingModal()">Post Trending News</a></li>
+      <li><a href="#" onclick="openVideoModal()">Must Watch Videos</a></li>
+      <li><a href="team-stats.html">Go to Team Stats</a></li>
+    </ul>
+  </nav>
+</aside>
+
+  <!-- Main Content -->
+  <div class="main-container">
+    <div class="top-banner">
+      <h2>Welcome Admin · Manage NRL Content</h2>
+    </div>
+<div id="matchTimelineContainer">
+  <!-- Dynamic match cards will be injected here -->
+</div>
+
+    <div class="content-section">
+      <div class="main-feature">
+        <div class="trending-layout">
+  <div class="trending-main" id="latestTrending">
+    <!-- Newly added trending news will display here -->
+  </div>
+  <div class="trending-side" id="previousTrending">
+    
+    <!-- Previously added trending news will stack here -->
+  </div>
+</div>
+
+      </div>
+      <div class="right-feed">
+  <!-- This is the correct position -->
+</div>
+    </div>
+
+    <div class="video-grid-section">
+      <h3>Must watch videos</h3>
+        <div class="video-card">
+<div class="video-grid" id="videoCarousel"></div>
+
+      <!-- Logo Carousel -->
+      <div class="logo-carousel-container">
+        <div class="logo-carousel">
+          <button class="carousel-nav prev" onclick="scrollCarousel(-1)">
+            <i class="fas fa-chevron-left"></i>
+          </button>
+          <button class="carousel-nav next" onclick="scrollCarousel(1)">
+            <i class="fas fa-chevron-right"></i>
+          </button>
+          
+          <div class="logo-track" id="logoTrack">
+            <!-- Sample logos will be loaded here -->
+          </div>
+        </div>
+      </div>
+    </div>
+  
+  <!-- Add Logo Modal -->
+  <div id="addLogoModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeAddLogoModal()">&times;</span>
+      <h2><i class="fas fa-plus-circle"></i> Add New Team Logo</h2>
+      
+      <form id="addLogoForm" onsubmit="addLogo(event)">
+        <div class="form-group">
+          <label for="teamName">Team Name (Optional)</label>
+          <input type="text" id="teamName" name="teamName" placeholder="Enter team name">
+          <small>This will appear as a tooltip when hovering over the logo</small>
+        </div>
+        
+        <div class="form-group">
+          <label for="logoFile">Logo Image *</label>
+          <input type="file" id="logoFile" name="logoFile" accept="image/*" required>
+          <small>Supported formats: PNG, JPG, SVG (recommended size: 200x200px)</small>
+        </div>
+        
+        <div class="form-group">
+          <label for="redirectUrl">Redirect URL *</label>
+          <input type="url" id="redirectUrl" name="redirectUrl" placeholder="https://example.com" required>
+          <small>URL to open when the logo is clicked</small>
+        </div>
+        
+        <button type="submit" class="btn">
+          <i class="fas fa-save"></i> Add Logo
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Logo Modal -->
+  <div id="editLogoModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeEditLogoModal()">&times;</span>
+      <h2><i class="fas fa-edit"></i> Edit Team Logo</h2>
+      
+      <form id="editLogoForm" onsubmit="editLogo(event)">
+        <input type="hidden" id="editLogoId" name="logoId">
+        
+        <div class="form-group">
+          <label for="editTeamName">Team Name</label>
+          <input type="text" id="editTeamName" name="teamName" placeholder="Enter team name">
+        </div>
+        
+        <div class="form-group">
+          <label for="editLogoFile">Logo Image (Leave empty to keep current)</label>
+          <input type="file" id="editLogoFile" name="logoFile" accept="image/*">
+        </div>
+        
+        <div class="form-group">
+          <label for="editRedirectUrl">Redirect URL *</label>
+          <input type="url" id="editRedirectUrl" name="redirectUrl" required>
+        </div>
+        
+        <button type="submit" class="btn">
+          <i class="fas fa-save"></i> Save Changes
+        </button>
+      </form>
+    </div>
+  </div>
+
+<h3 style="margin: 20px 0;">Posted News</h3>
+<div class="tab-grid" id="adminNewsGrid">
+  <!-- News cards will be loaded here dynamically -->
+</div>
+
+    <!-- Footer Section -->
+    <footer class="admin-footer">
+      <div class="footer-container">
+        <div class="footer-content">
+          <div class="footer-section">
+            <div class="footer-logo">
+              <img src="images/PNG NRL.png" alt="NRL Logo" class="footer-logo-img">
+              <h3>NRL Admin Dashboard</h3>
+            </div>
+            <p class="footer-description">
+              Manage and oversee all NRL content, matches, and news from one centralized platform.
+            </p>
+          </div>
+          
+          <div class="footer-section">
+            <h4>Quick Links</h4>
+            <ul class="footer-links">
+              <li><a href="#" onclick="openModal()">Add News</a></li>
+              <li><a href="#" onclick="openMatchModal()">Add Match</a></li>
+              <li><a href="#" onclick="openTrendingModal()">Trending News</a></li>
+              <li><a href="#" onclick="openVideoModal()">Video Management</a></li>
+            </ul>
+          </div>
+          
+          <div class="footer-section">
+            <h4>Connect With Us</h4>
+            <div class="social-links">
+              <a href="#" class="social-link" title="Facebook">
+                <i class="fab fa-facebook-f"></i>
+              </a>
+              <a href="#" class="social-link" title="Twitter">
+                <i class="fab fa-twitter"></i>
+              </a>
+              <a href="#" class="social-link" title="Instagram">
+                <i class="fab fa-instagram"></i>
+              </a>
+              <a href="#" class="social-link" title="LinkedIn">
+                <i class="fab fa-linkedin-in"></i>
+              </a>
+              <a href="#" class="social-link" title="YouTube">
+                <i class="fab fa-youtube"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+        
+        <div class="footer-bottom">
+          <div class="footer-bottom-content">
+            <p>&copy; 2025 NRL Admin Dashboard. All rights reserved.</p>
+            <div class="footer-bottom-links">
+              <a href="privacy.html">Privacy Policy</a>
+              <a href="term_of_service.html">Terms of Service</a>
+              <a href="#">Contact Support</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- News Modal -->
+  <div id="newsModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal()">&times;</span>
+      <h2>Post a News Article</h2>
+      <form id="newsForm">
+  <input type="text" name="title" placeholder="Title" required><br>
+  <input type="url" name="link" placeholder="Article URL" required><br>
+  <input type="file" name="image" accept="image/*" required><br>
+  <input type="datetime-local" name="date_uploaded" id="newsDateTime" required><br>
+
+  <textarea name="content" rows="4" placeholder="Short Description" required></textarea><br>
+  <button type="submit">Post News</button>
+</form>
+
+    </div>
+  </div>
+  
+  <!-- Match Modal -->
+<div id="matchModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeMatchModal()">&times;</span>
+    <h2>Add Match</h2>
+    <form id="matchForm" action="add_match.php" method="POST" enctype="multipart/form-data">
+      <label>Team A Name:</label>
+      <input type="text" name="team_a" required><br>
+
+      <label>Team A Logo:</label>
+      <input type="file" name="team_a_logo" accept="image/*" required><br>
+
+      <label>Team B Name:</label>
+      <input type="text" name="team_b" required><br>
+
+      <label>Team B Logo:</label>
+      <input type="file" name="team_b_logo" accept="image/*" required><br>
+      <label>Division Name:</label>
+<input type="text" name="division_name" required><br>
+
+
+      <label>Division Logo:</label>
+      <input type="file" name="division_logo" accept="image/*" required><br>
+
+      <label>Match Schedule:</label>
+      <input type="datetime-local" name="schedule" required><br>
+
+      <label>Match Link (optional):</label>
+<input type="url" name="match_link" placeholder="https://example.com"><br>
+
+
+      <button type="submit">Post Match</button>
+    </form>
+  </div>
+</div>
+<!-- video modal -->
+<div id="videoModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeVideoModal()">&times;</span>
+    <h2>Add YouTube Video</h2>
+    <input type="text" id="youtubeUrl" placeholder="Enter YouTube URL" required><br>
+<input type="datetime-local" id="videoDateTime" required><br>
+<button onclick="addYoutubeVideo()">Add Video</button>
+
+    <div id="videoPreview" style="margin-top: 20px;"></div>
+  </div>
+</div>
+
+<!-- Enhanced Trending News Modal with Smart Field Requirements -->
+<div id="trendingModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeTrendingModal()">&times;</span>
+    <h2>Post Trending News</h2>
+    
+    <div style="background: #181818; padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid #0066cc;">
+      <h4 style="margin-top: 0; color: #0066cc;">📝 How it works:</h4>
+      <ul style="margin: 0; padding-left: 20px; font-size: 14px;">
+        <li><strong>YouTube URLs:</strong> Only URL and date required - title, description, and thumbnail auto-filled</li>
+        <li><strong>Other URLs:</strong> All fields required - manual input needed</li>
+      </ul>
+    </div>
+    
+    <form id="trendingForm">
+      <label for="trendingLink">Article or Video URL: <span style="color: red;">*</span></label>
+      <input type="url" name="link" id="trendingLink" placeholder="https://youtube.com/watch?v=... or article URL" required>
+      <small style="color: #666;">Paste your URL first - form will adapt automatically</small><br><br>
+      
+      <!-- YouTube preview will be inserted here automatically -->
+      <div id="youtubePreview"></div>
+      
+      <label for="trendingTitle">Title: <span style="color: red;">*</span></label>
+      <input type="text" name="title" id="trendingTitle" placeholder="Enter news title" required><br>
+      
+      <label for="trendingImage">Image: <span style="color: red;">*</span></label>
+      <input type="file" name="image" id="trendingImage" accept="image/*" required>
+      <small style="color: #666;">For YouTube videos, thumbnail will be used automatically if no image uploaded.</small><br><br>
+      
+      <label for="trendingDateTime">Date: <span style="color: red;">*</span></label>
+      <input type="datetime-local" name="date_uploaded" id="trendingDateTime" required><br>
+
+      <label for="trendingDescription">Description: <span style="color: red;">*</span></label>
+      <textarea name="description" id="trendingDescription" rows="4" placeholder="Enter news description" required></textarea><br>
+      
+      <button type="submit">Post Trending News</button>
+    </form>
+  </div>
+</div>
+
+<style>
+/* Enhanced modal styling */
+.modal-content {
+  background: #fff;
+  margin: 5% auto;
+  padding: 25px;
+  width: 90%;
+  max-width: 600px;
+  border-radius: 12px;
+  position: relative;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-content h2 {
+  margin-top: 0;
+  color: #333;
+  border-bottom: 2px solid #0066cc;
+  padding-bottom: 10px;
+}
+
+.modal-content label {
+  display: block;
+  margin-top: 15px;
+  font-weight: 600;
+  color: #333;
+}
+
+.modal-content input,
+.modal-content textarea {
+  width: 100%;
+  padding: 10px;
+  margin-top: 5px;
+  font-size: 14px;
+  border: 2px solid #ddd;
+  border-radius: 6px;
+  transition: border-color 0.3s ease;
+  box-sizing: border-box;
+}
+
+.modal-content input:focus,
+.modal-content textarea:focus {
+  outline: none;
+  border-color: #0066cc;
+  box-shadow: 0 0 5px rgba(0, 102, 204, 0.3);
+}
+
+.modal-content button {
+  margin-top: 20px;
+  padding: 12px 20px;
+  font-size: 16px;
+  background: #0066cc;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  width: 100%;
+}
+
+.modal-content button:hover {
+  background: #0052a3;
+}
+
+.modal-content button:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+.modal-content small {
+  display: block;
+  margin-top: 5px;
+  font-size: 12px;
+  color: #666;
+}
+
+/* Required field indicator */
+span[style*="color: red"] {
+  font-weight: bold;
+}
+
+/* YouTube preview styling */
+#youtubePreview {
+  margin: 15px 0;
+}
+
+#youtubePreview > div {
+  animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+<!-- Edit/Delete trending Match Modal -->
+<div id="editMatchModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeEditMatchModal()">&times;</span>
+    <h2>Edit Match</h2>
+    <form id="editMatchForm" enctype="multipart/form-data">
+      <input type="hidden" name="match_id" id="editMatchId" />
+
+      <label>Team A Name:</label>
+      <input type="text" name="team_a" id="editTeamA" required><br>
+
+      <label>Team A Logo (optional):</label>
+      <input type="file" name="team_a_logo" accept="image/*"><br>
+
+      <label>Team B Name:</label>
+      <input type="text" name="team_b" id="editTeamB" required><br>
+
+      <label>Team B Logo (optional):</label>
+      <input type="file" name="team_b_logo" accept="image/*"><br>
+
+      <label>Division Logo (optional):</label>
+      <input type="file" name="division_logo" accept="image/*"><br>
+
+      <label>Match Schedule:</label>
+      <input type="datetime-local" name="schedule" id="editSchedule" required><br>
+
+      <label>Match Link:</label>
+      <input type="url" name="match_link" id="editMatchLink"><br>
+
+      <button type="submit">Save Changes</button>
+      <button type="button" style="background: red;" onclick="deleteMatch()">Delete Match</button>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Trending News Modal -->
+<div id="editTrendingModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeEditTrendingModal()">&times;</span>
+    <h2>Edit Trending News</h2>
+    <form id="editTrendingForm" enctype="multipart/form-data">
+      <input type="hidden" id="editTrendingId" name="id" />
+      <label for="editTrendingTitle">Title:</label>
+      <input type="text" id="editTrendingTitle" name="title" required /><br>
+      
+      <label for="editTrendingLink">Link:</label>
+      <input type="url" id="editTrendingLink" name="link" required /><br>
+      
+      <label for="editTrendingImage">Image:</label>
+      <input type="file" id="editTrendingImage" name="image" accept="image/*" /><br>
+
+      <label for="editTrendingDescription">Description:</label>
+      <textarea id="editTrendingDescription" name="description" required></textarea><br>
+      
+      <button type="submit">Save Changes</button>
+    </form>
+    <button style="background: red;" onclick="deleteTrendingNews()">Delete News</button>
+  </div>
+</div>
+
+<!-- Edit News Modal -->
+<div id="editNewsModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeEditNewsModal()">&times;</span>
+    <h2>Edit News Article</h2>
+    <form id="editNewsForm" enctype="multipart/form-data">
+      <input type="hidden" id="editNewsId" name="id" />
+      
+      <label for="editNewsTitle">Title:</label>
+      <input type="text" id="editNewsTitle" name="title" required /><br>
+
+      <label for="editNewsLink">Link:</label>
+      <input type="url" id="editNewsLink" name="link" required /><br>
+
+      <label for="editNewsImage">Image:</label>
+      <input type="file" id="editNewsImage" name="image" accept="image/*" /><br>
+
+      <label for="editNewsContent">Description:</label>
+      <textarea id="editNewsContent" name="content" required></textarea><br>
+
+      <button type="submit">Save Changes</button>
+    </form>
+    <button style="background: red;" onclick="deleteNews()">Delete News</button>
+  </div>
+</div>
+
+<!-- Updated Edit Video Modal - Replace the existing one in your admin.html -->
+<div id="editVideoModal" class="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeEditVideoModal()">&times;</span>
+    <h2>Edit YouTube Video</h2>
+    <form id="editVideoForm" enctype="multipart/form-data">
+      <input type="hidden" id="editVideoId" name="id" />
+      
+      <label for="editVideoUrl">YouTube URL:</label>
+      <input type="url" id="editVideoUrl" name="youtube_url" required /><br>
+
+      <label for="editVideoDateTime">Date:</label>
+      <input type="datetime-local" id="editVideoDateTime" name="date_uploaded" required /><br>
+
+      <button type="submit">Save Changes</button>
+    </form>
+    <button style="background: red; margin-top: 10px;" onclick="deleteVideo()">Delete Video</button>
+  </div>
+</div>
+
+  <script src="script.js"></script>
+  <script>
+    // Sample data - replace with actual database data
+    let teamLogos = [
+      { id: 1, teamName: "Brisbane Broncos", logoUrl: "images/teams/broncos.jpg", redirectUrl: "https://www.broncos.com.au" },
+      { id: 2, teamName: "Melbourne Storm", logoUrl: "images/teams/storm.jpg", redirectUrl: "https://www.melbournestorm.com.au" },
+      { id: 3, teamName: "Sydney Roosters", logoUrl: "images/teams/rooster.jpg", redirectUrl: "https://www.roosters.com.au" },
+      { id: 4, teamName: "South Sydney Rabbitohs", logoUrl: "images/teams/rabbit.jpg", redirectUrl: "https://www.rabbitohs.com.au" },
+      { id: 5, teamName: "Penrith Panthers", logoUrl: "images/teams/panthers.jpg", redirectUrl: "https://www.penrithpanthers.com.au" },
+      { id: 6, teamName: "North Queensland Cowboys", logoUrl: "images/teams/cowboys.jpg", redirectUrl: "https://www.cowboys.com.au" },
+      { id: 7, teamName: "Parramatta Eels", logoUrl: "images/teams/eels.jpg", redirectUrl: "https://www.parraeels.com.au" },
+      { id: 8, teamName: "Canterbury Bulldogs", logoUrl: "images/teams/bulldogs.jpg", redirectUrl: "https://www.bulldogs.com.au" },
+      { id: 9, teamName: "Canberra Raiders", logoUrl: "images/teams/raiders.jpg", redirectUrl: "https://www.raiders.com.au/" },
+      { id: 10, teamName: "Cronulla‑Sutherland Sharks", logoUrl: "images/teams/sharks.jpg", redirectUrl: "https://www.sharks.com.au/" },
+      { id: 11, teamName: "Dolphins", logoUrl: "images/teams/dolphins.jpg", redirectUrl: "https://www.dolphinsnrl.com.au/" },
+      { id: 12, teamName: "Gold Coast Titans", logoUrl: "images/teams/titans.jpg", redirectUrl: "https://www.titans.com.au/" },
+      { id: 13, teamName: "Manly Warringah Sea Eagles", logoUrl: "images/teams/eagles.jpg", redirectUrl: "https://www.seaeagles.com.au/" },
+      { id: 14, teamName: "Newcastle Knights", logoUrl: "images/teams/knights.jpg", redirectUrl: "https://www.newcastleknights.com.au/" },
+      { id: 15, teamName: "New Zealand Warriors", logoUrl: "images/teams/warriors.jpg", redirectUrl: "https://www.warriors.kiwi/" },
+      { id: 16, teamName: "St. George Illawarra Dragons", logoUrl: "images/teams/dragons.jpg", redirectUrl: "https://www.dragons.com.au/" },
+      { id: 17, teamName: "Wests Tigers", logoUrl: "images/teams/west.jpg", redirectUrl: "https://www.weststigers.com.au/" }
+    ];
+
+    let currentCarouselIndex = 0;
+    let isManageModeActive = false;
+
+    // Initialize carousel
+    function initializeCarousel() {
+      const logoTrack = document.getElementById('logoTrack');
+      
+      if (teamLogos.length === 0) {
+        logoTrack.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-images"></i>
+            <h3>No Team Logos Yet</h3>
+            <p>Add your first team logo to get started</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Duplicate logos for seamless infinite scroll
+      const duplicatedLogos = [...teamLogos, ...teamLogos];
+      
+      logoTrack.innerHTML = duplicatedLogos.map(logo => `
+        <div class="logo-item" onclick="redirectToTeam('${logo.redirectUrl}')">
+          <img src="${logo.logoUrl}" alt="${logo.teamName || 'Team Logo'}" loading="lazy">
+          ${logo.teamName ? `<div class="team-name">${logo.teamName}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    // Initialize logo management grid
+    function initializeLogoGrid() {
+      const logoGrid = document.getElementById('logoGrid');
+      
+      if (teamLogos.length === 0) {
+        logoGrid.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-folder-open"></i>
+            <h3>No Logos to Manage</h3>
+            <p>Add some logos first to manage them here</p>
+          </div>
+        `;
+        return;
+      }
+
+      logoGrid.innerHTML = teamLogos.map(logo => `
+        <div class="logo-card">
+          <img src="${logo.logoUrl}" alt="${logo.teamName || 'Team Logo'}">
+          <h4>${logo.teamName || 'Unnamed Team'}</h4>
+          <p>${logo.redirectUrl}</p>
+          <div class="actions">
+            <button class="btn" onclick="openEditLogoModal(${logo.id})">
+              <i class="fas fa-edit"></i> Edit
+            </button>
+            <button class="btn danger" onclick="deleteLogo(${logo.id})">
+              <i class="fas fa-trash"></i> Delete
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Carousel navigation
+    function scrollCarousel(direction) {
+      const logoTrack = document.getElementById('logoTrack');
+      const logoItems = logoTrack.querySelectorAll('.logo-item');
+      
+      if (logoItems.length === 0) return;
+      
+      const itemWidth = logoItems[0].offsetWidth + 20; // including gap
+      const maxScroll = (logoItems.length / 2) * itemWidth;
+      
+      currentCarouselIndex += direction;
+      
+      if (currentCarouselIndex < 0) {
+        currentCarouselIndex = Math.floor(logoItems.length / 2) - 1;
+      } else if (currentCarouselIndex >= logoItems.length / 2) {
+        currentCarouselIndex = 0;
+      }
+      
+      const scrollAmount = currentCarouselIndex * itemWidth;
+      logoTrack.style.transform = `translateX(-${scrollAmount}px)`;
+      
+      // Pause auto-scroll temporarily
+      logoTrack.style.animation = 'none';
+      setTimeout(() => {
+        logoTrack.style.animation = 'autoScroll 30s linear infinite';
+      }, 3000);
+    }
+
+    // Redirect to team page
+    function redirectToTeam(url) {
+      window.open(url, '_blank');
+    }
+
+    // Toggle manage mode
+    function toggleManageMode() {
+      isManageModeActive = !isManageModeActive;
+      const manageSection = document.getElementById('manageSection');
+      
+      if (isManageModeActive) {
+        manageSection.style.display = 'block';
+        initializeLogoGrid();
+      } else {
+        manageSection.style.display = 'none';
+      }
+    }
+
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      initializeCarousel();
+    });
+
+    // Touch/swipe support for mobile
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    document.getElementById('logoTrack').addEventListener('touchstart', function(e) {
+      touchStartX = e.changedTouches[0].screenX;
+    });
+
+    document.getElementById('logoTrack').addEventListener('touchend', function(e) {
+      touchEndX = e.changedTouches[0].screenX;
+      handleSwipe();
+    });
+
+    function handleSwipe() {
+      const swipeThreshold = 50;
+      const diff = touchStartX - touchEndX;
+      
+      if (Math.abs(diff) > swipeThreshold) {
+        if (diff > 0) {
+          scrollCarousel(1); // Swipe left - next
+        } else {
+          scrollCarousel(-1); // Swipe right - previous
+        }
+      }
+    }
+  </script>
+</body>
+</html>
