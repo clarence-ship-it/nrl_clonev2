@@ -1,0 +1,2 @@
+echo "firebasekey/firebase-key.json" >> .gitignore
+echo "firebasekey/" >> .gitignore
